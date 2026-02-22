@@ -1,0 +1,4120 @@
+--[[
+    ~ Phantom Forces Cheat ~
+    Converted to Linoria UI
+]]
+
+local repo = 'https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/'
+
+local Library = loadstring(game:HttpGet(repo .. 'Library.lua'))()
+local ThemeManager = loadstring(game:HttpGet(repo .. 'addons/ThemeManager.lua'))()
+local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
+
+local Window = Library:CreateWindow({
+    Title = 'Phantom Forces Cheat',
+    Center = true,
+    AutoShow = true,
+    TabPadding = 8,
+    MenuFadeTime = 0.2
+})
+
+local Tabs = {
+    Legit = Window:AddTab('Legit'),
+    Rage = Window:AddTab('Rage'),
+    Visuals = Window:AddTab('Visuals'),
+    Misc = Window:AddTab('Misc'),
+    Settings = Window:AddTab('Settings'),
+}
+
+local connectionList = {}
+local callbackList = {}
+local playerStatus = {}
+local chatSpamLists = {}
+local customAudios = {}
+local cham = {}
+local unloadMain
+local folderName = "Phantom Forces Cheat"
+local userName = game:GetService("Players").LocalPlayer.Name
+local fileName = tostring(game.JobId) .. ".txt"
+
+if isfolder(folderName) and isfolder(folderName .. "/cache") and isfolder(folderName .. "/cache/votekick data") and isfile(folderName .. "/cache/votekick data/" .. fileName) and readfile(folderName .. "/cache/votekick data/" .. fileName) ~= userName then
+    local hostName = readfile("Phantom Forces Cheat/cache/votekick data/" .. tostring(game.JobId) .. ".txt")
+    local modules, require_module
+
+    for _, func in getgc(false) do
+        if type(func) == "function" and islclosure(func) and debug.getinfo(func).name == "require" and string.find(debug.getinfo(func).source, "ClientLoader") then
+            require_module = func
+            modules = {}
+
+            for moduleName, moduleCache in debug.getupvalue(func, 1)._cache do
+                modules[moduleName] = moduleCache.module
+            end
+
+            break
+        end
+    end
+
+    local network = modules.NetworkClient
+    local votekick = modules.VoteKickInterface
+    local charInterface = modules.CharacterInterface
+    local roundSystem = modules.RoundSystemClientInterface
+
+    local clientEvents = debug.getupvalue(debug.getupvalue(network._init, 2), 2)
+
+    game:GetService("RunService"):Set3dRenderingEnabled(false)
+
+    local function isKickInProgress()
+        return debug.getupvalue(votekick.vote, 1)
+    end
+
+    local console = clientEvents.console
+    function clientEvents.console(message)
+        task.spawn(function()
+            if string.find(message, "has initiated a votekick on") then
+                local initiator = string.split(message, " has initiated")[1]
+                local victim = string.split(string.split(message, "initiated a votekick on ")[2], " for ")[1]
+
+                repeat task.wait() until isKickInProgress()
+
+                if victim == hostName then
+                    votekick.vote("no")
+                elseif initiator == hostName then
+                    votekick.vote("yes")
+                end
+            end
+        end)
+
+        return console(message)
+    end
+
+    repeat
+        repeat task.wait() until not roundSystem.roundLock
+        charInterface.spawn()
+        repeat task.wait() until charInterface.isAlive() and charInterface.getCharacterObject() and charInterface.getCharacterObject():canJump()
+        charInterface.getCharacterObject():jump(4)
+        task.wait(5)
+        network:send("forcereset")
+        task.wait(3.1)
+    until nil
+end
+
+if LPH_OBFUSCATED then
+    while true do
+    end
+    return
+end
+
+LPH_NO_VIRTUALIZE(function()
+workspace:FindFirstChild("nigga stop deobfuscating my script you black monkey nigger - iray")
+do
+    local drawing = {}
+    local cache = {
+        updates = {},
+        instances = {},
+        shapes = {}
+    }
+
+    local leftTriangleId = "http://www.roblox.com/asset/?id=18975909718 "
+    local rightTriangleId = "http://www.roblox.com/asset/?id=18975907988 "
+
+    local folder = Instance.new("ScreenGui")
+    local black = Color3.new(0, 0, 0)
+    local v2 = Vector2
+    local nv = v2.zero
+
+    folder.Name = "Drawing API By iRay"
+    folder.IgnoreGuiInset = true
+    folder.Parent = game:GetService("CoreGui")
+
+    local universal = {
+        Visible = false,
+        Transparency = 1,
+        Color = black,
+        ZIndex = 1
+    }
+
+    local defaults = {
+        Square = {
+            Position = nv,
+            Size = nv,
+            Thickness = 1,
+            Filled = false
+        },
+        Circle = {
+            Position = nv,
+            NumSides = 8,
+            Radius = 200,
+            Thickness = 1,
+            Filled = false
+        },
+        Line = {
+            From = nv,
+            To = nv,
+            Thickness = 1
+        },
+        Text = {
+            Text = "",
+            Size = 14,
+            Center = false,
+            Outline = false,
+            OutlineColor = black,
+            Position = nv,
+            TextBounds = nv,
+            Font = 0
+        },
+        Triangle = {
+            Thickness = 1,
+            PointA = nv,
+            PointB = nv,
+            PointC = nv,
+            Filled = false
+        },
+        Image = {
+            Position = nv,
+            Size = nv,
+            Data = ""
+        },
+        Quad = {
+            Thickness = 1,
+            PointA = nv,
+            PointB = nv,
+            PointC = nv,
+            PointD = nv,
+            Filled = false
+        }
+    }
+
+    drawing.Fonts = {
+        UI = 0,
+        System = 1,
+        Plex = 2,
+        Monospace = 3
+    }
+
+    local fontIndexes = {
+        [0] = Enum.Font.Legacy,
+        [1] = Enum.Font.Ubuntu,
+        [2] = Enum.Font.Code,
+        [3] = Enum.Font.Jura
+    }
+
+    local newMetatable = {
+        __index = function(self, index)
+            if index == "TextBounds" and self._data.shape == "Text" then
+                return self._data.drawings.label.TextBounds
+            end
+
+            return self._data[index]
+        end,
+        __newindex = function(self, index, value)
+            if self._data[index] == nil then
+            elseif self._data[index] ~= value then
+                local shapeIndex = self._data.index
+
+                if self._data.shape == "Text" then
+                    if index == "Text" then
+                        self._data.drawings.label.Text = value
+                        self._data[index] = value
+                        return
+                    elseif index == "Font" then
+                        self._data.drawings.label.Font = fontIndexes[value]
+                        self._data[index] = value
+                        return
+                    elseif index == "Size" then
+                        self._data.drawings.label.TextSize = value * 0.66
+                        self._data[index] = value
+                        return
+                    end
+                end
+
+                if not cache.updates[shapeIndex] then
+                    cache.updates[shapeIndex] = {}
+                end
+
+                if index == "Thickness" or index == "NumSides" then
+                    value = math.max(math.abs(value), 1)
+                end
+
+                if index == "NumSides" then
+                    value = math.min(value, 64)
+                end
+
+                cache.updates[shapeIndex][index] = value
+                self._data[index] = value
+            end
+        end
+    }
+
+    local function destroyEntity(entity)
+        if entity._data.shape == "Circle" or entity._data.shape == "Quad" then
+            for _, object in entity._data.drawings.lines do
+                object:Destroy()
+            end
+
+            for _, objects in entity._data.drawings.triangles do
+                objects[1]:Destroy()
+                objects[2]:Destroy()
+            end
+        else
+            for _, object in entity._data.drawings do
+                object:Destroy()
+            end
+        end
+    end
+
+    local function createEntity(shape)
+        local entity = {}
+
+        for ind, val in universal do
+            entity[ind] = val
+        end
+
+        for ind, val in defaults[shape] do
+            entity[ind] = val
+        end
+
+        return entity
+    end
+
+    local function newFrame()
+        local frame = Instance.new("Frame", folder)
+        frame.Visible = false
+        frame.BorderSizePixel = 0
+        frame.BackgroundColor3 = black
+        return frame
+    end
+
+    local function newTriangle()
+        local right = Instance.new("ImageLabel", folder)
+        right.Image = rightTriangleId
+        right.Visible = false
+        right.BackgroundTransparency = 1
+        right.AnchorPoint = v2.new(0.5, 0.5)
+        right.ImageColor3 = black
+        local left = Instance.new("ImageLabel", folder)
+        left.Image = leftTriangleId
+        left.Visible = false
+        left.BackgroundTransparency = 1
+        left.AnchorPoint = v2.new(0.5, 0.5)
+        left.ImageColor3 = black
+        return right, left
+    end
+
+    function drawing.new(shape)
+        if shape == "Square" then
+            local data = createEntity(shape)
+            local square = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            data.drawings = {box = newFrame(), line1 = newFrame(), line2 = newFrame(), line3 = newFrame(), line4 = newFrame()}
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            cache.shapes[data.index] = square
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(square, newMetatable)
+        elseif shape == "Circle" then
+            local data = createEntity(shape)
+            local circle = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            data.drawings = {lines = {}, triangles = {}}
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            cache.shapes[data.index] = circle
+
+            for i = 1, 8 do
+                local newLine = newFrame()
+                newLine.AnchorPoint = v2.new(0.5, 0.5)
+                table.insert(data.drawings.lines, newLine)
+            end
+
+            for i = 1, 8 do
+                table.insert(data.drawings.triangles, {newTriangle()})
+            end
+
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(circle, newMetatable)
+        elseif shape == "Image" then
+            local data = createEntity(shape)
+            local image = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            data.drawings = {image = Instance.new("ImageLabel", folder)}
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            data.drawings.image.Image = ""
+            data.drawings.image.Visible = false
+            data.drawings.image.BackgroundTransparency = 1
+            data.drawings.image.Size = UDim2.new(0, 0, 0, 0)
+            cache.shapes[data.index] = image
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(image, newMetatable)
+        elseif shape == "Line" then
+            local data = createEntity(shape)
+            local line = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            data.drawings = {line = newFrame()}
+            data.drawings.line.AnchorPoint = v2.new(0.5, 0.5)
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            cache.shapes[data.index] = line
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(line, newMetatable)
+        elseif shape == "Text" then
+            local data = createEntity(shape)
+            local text = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            local label = Instance.new("TextLabel", folder)
+            label.Text = ""
+            label.TextColor3 = black
+            label.BackgroundTransparency = 1
+            label.AutomaticSize = Enum.AutomaticSize.XY
+            label.Size = UDim2.new(0, 0, 0, 0)
+            label.Font = fontIndexes[0]
+            label.Visible = false
+            data.drawings = {label = label}
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            cache.shapes[data.index] = text
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(text, newMetatable)
+        elseif shape == "Triangle" then
+            local data = createEntity(shape)
+            local triangle = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            local left, right = newTriangle()
+            data.drawings = {left = left, right = right, a = newFrame(), b = newFrame(), c = newFrame()}
+            data.drawings.a.AnchorPoint = v2.new(0.5, 0.5)
+            data.drawings.b.AnchorPoint = v2.new(0.5, 0.5)
+            data.drawings.c.AnchorPoint = v2.new(0.5, 0.5)
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            cache.shapes[data.index] = triangle
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(triangle, newMetatable)
+        elseif shape == "Quad" then
+            local data = createEntity(shape)
+            local triangle = {_data = data, Remove = destroyEntity, Destroy = destroyEntity}
+            local left, right = newTriangle()
+            data.drawings = {lines = {}, triangles = {}}
+            data._data = data
+            data.index = #cache.shapes + 1
+            data.shape = shape
+            cache.shapes[data.index] = triangle
+
+            for i = 1, 4 do
+                local newLine = newFrame()
+                newLine.AnchorPoint = v2.new(0.5, 0.5)
+                table.insert(data.drawings.lines, newLine)
+            end
+
+            for i = 1, 2 do
+                table.insert(data.drawings.triangles, {newTriangle()})
+            end
+
+            table.insert(cache.instances, data.drawings)
+            return setmetatable(triangle, newMetatable)
+        end
+    end
+
+    local function round(num)
+        return math.floor(num + 0.5)
+    end
+
+    local function fixvec(vec)
+        return v2.new(round(vec.X), round(vec.Y))
+    end
+
+    local function getPointOrder(a, b, c)
+        local p0, p1, p2
+        local d1, d2, d3 = (a - b).Magnitude, (c - b).Magnitude, (a - c).Magnitude
+        local h1, h2, c0, h1d, h2d
+
+        if d1 > d2 and d1 > d3 then
+            h1 = a
+            h2 = b
+            c0 = c
+            h1d = d3
+            h2d = d2
+        elseif d2 > d3 and d2 > d1 then
+            h1 = c
+            h2 = b
+            c0 = a
+            h1d = d3
+            h2d = d1
+        else
+            h1 = c
+            h2 = a
+            c0 = b
+            h1d = d2
+            h2d = d1
+        end
+
+        if h1d < h2d then
+            p0 = h1
+            p1 = h2
+            p2 = c0
+        else
+            p0 = h2
+            p1 = h1
+            p2 = c0
+        end
+
+        return p0, p1, p2
+    end
+
+    local function renderTriangle(leftSide, rightSide, p0, p1, p2)
+        local hmxo = p1.x - p0.x
+        local hmyo = p1.y - p0.y
+        local hm = (hmyo == 0 and 1 or hmyo) / (hmxo == 0 and 1 or hmxo)
+        local hb = p0.y - hm * p0.x
+        local lm = -1 / hm
+        local lb = p2.y - lm * p2.x
+        local sxo = (hm - lm)
+        local sx = (lb - hb) / (sxo == 0 and 1 or sxo)
+        local s = v2.new(sx, lm * sx + lb)
+
+        local ho = p2 - s
+        local height = ho.Magnitude
+        local b1o = p1 - s
+        local base1 = b1o.Magnitude
+        local b2o = p0 - s
+        local base2 = b2o.Magnitude
+
+        local m1 = s + ho * 0.5 + b1o * 0.5
+        local m2 = s + ho * 0.5 + b2o * 0.5
+
+        local d1 = p1 - p0
+        local left, right = leftSide, rightSide
+        local rotation = math.deg(math.atan2(d1.Y, d1.X))
+
+        local horizontal_dot = b1o:Dot(v2.new(1, 0))
+        local vertical_dot = ho:Dot(v2.new(0, -1))
+        if horizontal_dot > 0 and vertical_dot < 0 or horizontal_dot < 0 and vertical_dot > 0 then
+            if d1.X ~= 0 then
+                left = rightSide
+                right = leftSide
+                rotation += math.deg(math.pi)
+            end
+        elseif d1.X == 0 then
+            left = rightSide
+            right = leftSide
+            rotation += math.deg(math.pi)
+        end
+
+        left.Position = UDim2.new(0, m1.X, 0, m1.Y)
+        left.Size = UDim2.new(0, base1, 0, height)
+        left.Rotation = rotation
+        right.Position = UDim2.new(0, m2.X, 0, m2.Y)
+        right.Size = UDim2.new(0, base2, 0, height)
+        right.Rotation = rotation
+    end
+
+    local lastRender = tick();
+    local function render()
+        if tick() - lastRender < 1/30 then return end;
+
+        lastRender = tick();
+        for shapeIndex, updateList in cache.updates do
+            local shape = cache.shapes[shapeIndex]._data
+
+            if shape.shape == "Line" then
+                local line = shape.drawings.line
+
+                if updateList.From or updateList.To then
+                    local a = shape.From
+                    local b = shape.To
+                    local offset = b - a
+                    local middle = a + offset * 0.5
+                    local distance = offset.Magnitude
+                    line.Position = UDim2.new(0, middle.X, 0, middle.Y)
+                    line.Rotation = math.deg(math.atan(offset.Y / offset.X))
+                    line.Size = UDim2.new(0, math.floor(distance + 0.5), 0, math.abs(shape.Thickness))
+                end
+
+                if updateList.Thickness then
+                    local distance = (shape.From - shape.To).Magnitude
+                    line.Size = UDim2.new(0, math.floor(distance + 0.5), 0, math.abs(updateList.Thickness))
+                end
+
+                if updateList.Color then
+                    line.BackgroundColor3 = updateList.Color
+                end
+
+                if updateList.Visible ~= nil then
+                    line.Visible = updateList.Visible
+                end
+
+                if updateList.Transparency then
+                    line.Transparency = 1 - updateList.Transparency
+                end
+
+                if updateList.ZIndex then
+                    line.ZIndex = updateList.ZIndex
+                end
+            elseif shape.shape == "Text" then
+                local label = shape.drawings.label
+
+                if updateList.Position then
+                    label.Position = UDim2.new(0, updateList.Position.X, 0, updateList.Position.Y + 2)
+                end
+
+                if updateList.Center ~= nil then
+                    label.AutomaticSize = updateList.Center and Enum.AutomaticSize.Y or Enum.AutomaticSize.XY
+                end
+
+                if updateList.Outline ~= nil then
+                    label.TextStrokeTransparency = updateList.Outline and 0 or 1
+                end
+
+                if updateList.OutlineColor then
+                    label.TextStrokeColor3 = updateList.OutlineColor
+                end
+
+                if updateList.Color then
+                    label.TextColor3 = updateList.Color
+                end
+
+                if updateList.Visible ~= nil then
+                    label.Visible = updateList.Visible
+                end
+
+                if updateList.Transparency then
+                    label.TextTransparency = 1 - updateList.Transparency
+                end
+
+                if updateList.ZIndex then
+                    label.ZIndex = updateList.ZIndex
+                end
+            elseif shape.shape == "Square" then
+                local drawings = shape.drawings
+
+                if updateList.Position or updateList.Thickness or updateList.Size then
+                    local size = fixvec(shape.Size)
+                    local position = shape.Position
+
+                    if size.X < 0 then
+                        size = v2.new(math.abs(size.X), size.Y)
+                        position = v2.new(position.X - size.X, position.Y)
+                    end
+
+                    if size.Y < 0 then
+                        size = v2.new(size.X, math.abs(size.Y))
+                        position = v2.new(position.X, position.Y - size.Y)
+                    end
+
+                    local realThick = shape.Thickness
+                    local thick = realThick - 1
+                    local thicknessOffset = math.floor(thick * 0.5 + 0.5)
+                    local boxPos = fixvec(v2.new(position.X - thicknessOffset, position.Y - thicknessOffset))
+                    drawings.box.Position = UDim2.new(0, boxPos.X, 0, boxPos.Y)
+                    drawings.box.Size = UDim2.new(0, size.X + thick, 0, size.Y + thick)
+                    drawings.line1.Position = drawings.box.Position
+                    drawings.line2.Position = UDim2.new(0, boxPos.X + size.X - 1, 0, boxPos.Y + realThick)
+                    drawings.line3.Position = UDim2.new(0, boxPos.X, 0, boxPos.Y + size.Y - 1)
+                    drawings.line4.Position = UDim2.new(0, boxPos.X, 0, boxPos.Y + realThick)
+                    drawings.line2.Size = UDim2.new(0, realThick, 0, size.Y - realThick - 1)
+                    drawings.line1.Size = UDim2.new(0, size.X + thick, 0, realThick)
+                    drawings.line4.Size = UDim2.new(0, realThick, 0, size.Y - realThick - 1)
+                    drawings.line3.Size = UDim2.new(0, size.X + thick, 0, realThick)
+                end
+
+                if updateList.Filled ~= nil then
+                    if shape.Visible then
+                        drawings.box.Visible = updateList.Filled
+                        drawings.line1.Visible = not updateList.Filled
+                        drawings.line2.Visible = not updateList.Filled
+                        drawings.line3.Visible = not updateList.Filled
+                        drawings.line4.Visible = not updateList.Filled
+                    end
+                end
+
+                if updateList.Visible ~= nil then
+                    if shape.Filled then
+                        drawings.box.Visible = updateList.Visible
+                    else
+                        drawings.line1.Visible = updateList.Visible
+                        drawings.line2.Visible = updateList.Visible
+                        drawings.line3.Visible = updateList.Visible
+                        drawings.line4.Visible = updateList.Visible
+                    end
+                end
+
+                if updateList.Transparency then
+                    drawings.box.Transparency = 1 - updateList.Transparency
+                    drawings.line1.Transparency = 1 - updateList.Transparency
+                    drawings.line2.Transparency = 1 - updateList.Transparency
+                    drawings.line3.Transparency = 1 - updateList.Transparency
+                    drawings.line4.Transparency = 1 - updateList.Transparency
+                end
+
+                if updateList.Color then
+                    for _, drawing in drawings do
+                        drawing.BackgroundColor3 = updateList.Color
+                    end
+                end
+
+                if updateList.ZIndex then
+                    for _, drawing in drawings do
+                        drawing.ZIndex = updateList.ZIndex
+                    end
+                end
+            elseif shape.shape == "Image" then
+                local image = shape.drawings.image
+
+                if updateList.Position then
+                    image.Position = UDim2.new(0, updateList.Position.X, 0, updateList.Position.Y)
+                end
+
+                if updateList.Size then
+                    image.Size = UDim2.new(0, updateList.Size.X, 0, updateList.Size.Y)
+                end
+
+                if updateList.Data then
+                    image.Image = updateList.Data
+                end
+
+                if updateList.Visible ~= nil then
+                    image.Visible = updateList.Visible
+                end
+
+                if updateList.Transparency then
+                    image.ImageTransparency = 1 - updateList.Transparency
+                end
+
+                if updateList.ZIndex then
+                    image.ZIndex = updateList.ZIndex
+                end
+            elseif shape.shape == "Circle" then
+                local drawings = shape.drawings
+
+                if updateList.NumSides then
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing:Destroy()
+                        end
+                    end
+
+                    for _, drawing in drawings.lines do
+                        drawing:Destroy()
+                    end
+
+                    drawings.lines = {}
+                    drawings.triangles = {}
+
+                    for _ = 1, updateList.NumSides do
+                        local newLine = newFrame()
+                        newLine.AnchorPoint = v2.new(0.5, 0.5)
+                        table.insert(drawings.lines, newLine)
+                        table.insert(drawings.triangles, {newTriangle()})
+                    end
+
+                    updateList.Filled = shape.Filled
+                    updateList.Visible = shape.Visible
+                    updateList.Transparency = shape.Transparency
+                    updateList.Color = shape.Color
+                    updateList.ZIndex = shape.ZIndex
+                end
+
+                if updateList.Position or updateList.Thickness or updateList.Radius or updateList.NumSides then
+                    local position = shape.Position
+                    local size = shape.Radius
+                    local num = shape.NumSides
+                    local interval = 2 * math.pi / num
+
+                    for lineIndex = 1, num do
+                        local origin = (lineIndex - 1) * interval
+                        local target = lineIndex * interval
+                        local o0 = v2.new(math.cos(origin), math.sin(origin))
+                        local o1 = v2.new(math.cos(target), math.sin(target))
+                        local p0 = position + o0 * size
+                        local p1 = position + o1 * size
+                        local offset = p1 - p0
+                        local middle = p0 + offset * 0.5
+                        local distance = offset.Magnitude
+                        local newSize = (middle - position).Magnitude
+                        local line = drawings.lines[lineIndex]
+                        local left = drawings.triangles[lineIndex][1]
+                        local right = drawings.triangles[lineIndex][2]
+
+                        line.Position = UDim2.new(0, middle.X, 0, middle.Y)
+                        line.Rotation = math.deg(math.atan(offset.Y / offset.X))
+                        line.Size = UDim2.new(0, math.floor(distance + 0.5), 0, math.abs(shape.Thickness))
+
+                        local rotation = math.deg((lineIndex - 0.5) * interval - (math.pi * 0.5))
+                        local leftPosition = (lineIndex - 1) * interval
+                        leftPosition = position + v2.new(math.cos(leftPosition), math.sin(leftPosition)) * size * 0.5
+                        left.Position = UDim2.new(0, leftPosition.X, 0, leftPosition.Y)
+                        left.Size = UDim2.new(0, distance * 0.5, 0, newSize)
+                        left.Rotation = rotation
+                        local rightPosition = (lineIndex - 0) * interval
+                        rightPosition = position + v2.new(math.cos(rightPosition), math.sin(rightPosition)) * size * 0.5
+                        right.Position = UDim2.new(0, rightPosition.X, 0, rightPosition.Y)
+                        right.Size = UDim2.new(0, distance * 0.5, 0, newSize)
+                        right.Rotation = rotation
+                    end
+                end
+
+                if updateList.Filled ~= nil then
+                    if shape.Visible then
+                        for _, triangle in drawings.triangles do
+                            for _, drawing in triangle do
+                                drawing.Visible = updateList.Filled
+                            end
+                        end
+
+                        for _, drawing in drawings.lines do
+                            drawing.Visible = not updateList.Filled
+                        end
+                    end
+                end
+
+                if updateList.Visible ~= nil then
+                    if shape.Filled then
+                        for _, triangle in drawings.triangles do
+                            for _, drawing in triangle do
+                                drawing.Visible = updateList.Visible
+                            end
+                        end
+                    else
+                        for _, drawing in drawings.lines do
+                            drawing.Visible = updateList.Visible
+                        end
+                    end
+                end
+
+                if updateList.Transparency then
+                    for _, drawing in drawings.lines do
+                        drawing.Transparency = 1 - updateList.Transparency
+                    end
+
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing.ImageTransparency = 1 - updateList.Transparency
+                        end
+                    end
+                end
+
+                if updateList.Color then
+                    for _, drawing in drawings.lines do
+                        drawing.BackgroundColor3 = updateList.Color
+                    end
+
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing.ImageColor3 = updateList.Color
+                        end
+                    end
+                end
+
+                if updateList.ZIndex then
+                    for _, drawing in drawings.lines do
+                        drawing.ZIndex = updateList.ZIndex
+                    end
+
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing.ZIndex = updateList.ZIndex
+                        end
+                    end
+                end
+            elseif shape.shape == "Triangle" then
+                local drawings = shape.drawings
+
+                if updateList.PointA or updateList.PointB or updateList.PointC or updateList.Thickness then
+                    local a, b, c = shape.PointA, shape.PointB, shape.PointC
+
+                    if a and b and c and a ~= b and a ~= c and b ~= c then
+                        local p0, p1, p2 = getPointOrder(a, b, c)
+
+                        local line1, line2, line3 = drawings.a, drawings.b, drawings.c
+                        local d1 = p1 - p0
+                        local mp1 = p0 + d1 * 0.5
+                        line1.Position = UDim2.new(0, mp1.X, 0, mp1.Y)
+                        line1.Rotation = math.deg(math.atan(d1.Y / d1.X))
+                        line1.Size = UDim2.new(0, math.floor(d1.Magnitude + 0.5), 0, math.abs(shape.Thickness))
+
+                        local d2 = p2 - p1
+                        local mp2 = p1 + d2 * 0.5
+                        line2.Position = UDim2.new(0, mp2.X, 0, mp2.Y)
+                        line2.Rotation = math.deg(math.atan(d2.Y / d2.X))
+                        line2.Size = UDim2.new(0, math.floor(d2.Magnitude + 0.5), 0, math.abs(shape.Thickness))
+
+                        local d3 = p0 - p2
+                        local mp3 = p2 + d3 * 0.5
+                        line3.Position = UDim2.new(0, mp3.X, 0, mp3.Y)
+                        line3.Rotation = math.deg(math.atan(d3.Y / d3.X))
+                        line3.Size = UDim2.new(0, math.floor(d3.Magnitude + 0.5), 0, math.abs(shape.Thickness))
+
+                        renderTriangle(drawings.left, drawings.right, p0, p1, p2)
+                    end
+                end
+
+                if updateList.Filled ~= nil then
+                    if shape.Visible then
+                        drawings.left.Visible = updateList.Filled
+                        drawings.right.Visible = updateList.Filled
+                        drawings.a.Visible = not updateList.Filled
+                        drawings.b.Visible = not updateList.Filled
+                        drawings.c.Visible = not updateList.Filled
+                    end
+                end
+
+                if updateList.Visible ~= nil then
+                    if shape.Filled then
+                        drawings.left.Visible = updateList.Visible
+                        drawings.right.Visible = updateList.Visible
+                    else
+                        drawings.a.Visible = updateList.Visible
+                        drawings.b.Visible = updateList.Visible
+                        drawings.c.Visible = updateList.Visible
+                    end
+                end
+
+                if updateList.Color then
+                    drawings.left.ImageColor3 = updateList.Color
+                    drawings.right.ImageColor3 = updateList.Color
+                    drawings.a.BackgroundColor3 = updateList.Color
+                    drawings.b.BackgroundColor3 = updateList.Color
+                    drawings.c.BackgroundColor3 = updateList.Color
+                end
+
+                if updateList.Transparency then
+                    drawings.left.ImageTransparency = 1 - updateList.Transparency
+                    drawings.right.ImageTransparency = 1 - updateList.Transparency
+                    drawings.a.Transparency = 1 - updateList.Transparency
+                    drawings.b.Transparency = 1 - updateList.Transparency
+                    drawings.c.Transparency = 1 - updateList.Transparency
+                end
+
+                if updateList.ZIndex then
+                    for _, drawing in drawings do
+                        drawing.ZIndex = updateList.ZIndex
+                    end
+                end
+            elseif shape.shape == "Quad" then
+                local drawings = shape.drawings
+
+                if updateList.PointA or updateList.PointB or updateList.PointC or updateList.PointD or updateList.Thickness then
+                    local p0 = shape.PointA
+                    local p1 = shape.PointB
+                    local p2 = shape.PointC
+                    local p3 = shape.PointD
+
+                    if p0 and p1 and p2 and p3 and p0 ~= p1 and p0 ~= p2 and p0 ~= p3 and p1 ~= p2 and p1 ~= p3 and p2 ~= p3 then
+                        local intersects = false
+                        local intersection
+
+                        local m1 = (p1.Y - p0.Y) / (p1.X - p0.X)
+                        local m2 = (p2.Y - p1.Y) / (p2.X - p1.X)
+                        local m3 = (p3.Y - p2.Y) / (p3.X - p2.X)
+                        local m4 = (p0.Y - p3.Y) / (p0.X - p3.X)
+                        local lines = {
+                            {p0, p1, m1, p0.Y - m1 * p0.X},
+                            {p1, p2, m2, p1.Y - m2 * p1.X},
+                            {p2, p3, m3, p2.Y - m3 * p2.X},
+                            {p3, p0, m4, p3.Y - m4 * p3.X}
+                        }
+
+                        for lineIndex = 1, 2 do
+                            local lineData = lines[lineIndex]
+                            local o1, t1, s1, b1 = table.unpack(lineData)
+
+                            if not intersects then
+                                local opposite = lineIndex + 2
+                                local o2, t2, s2, b2 = table.unpack(lines[opposite])
+                                local ix = (b2 - b1) / (s1 - s2)
+
+                                local x11, x12 = o1.X, t1.X
+                                if x11 > x12 then
+                                    local temp = x11
+                                    x11 = x12
+                                    x12 = temp
+                                end
+
+                                local x21, x22 = o2.X, t2.X
+                                if x21 > x22 then
+                                    local temp = x21
+                                    x21 = x22
+                                    x22 = temp
+                                end
+
+                                if ix > x11 + 1 and ix < x12 - 1 and ix > x21 + 1 and ix < x22 - 1 then
+                                    intersects = lineIndex + 1
+                                    intersection = v2.new(ix, s2 * ix + b2)
+                                end
+                            end
+                        end
+
+                        local obtuse
+                        if not intersects then
+                            local biggestAngle = 0
+                            local biggestLine
+                            local total = 0
+
+                            for lineIndex = 1, 4 do
+                                local o0 = lines[(lineIndex == 1 and 4) or lineIndex - 1][1]
+                                local o1, t1 = table.unpack(lines[lineIndex])
+                                local supangle = (o0 - o1).Unit:Dot((t1 - o1).Unit)
+                                local angle
+
+                                if supangle < 0 then
+                                    angle = 2 + supangle
+                                else
+                                    angle = 1 - math.abs(supangle)
+                                end
+
+                                total = total + angle
+
+                                if angle >= biggestAngle then
+                                    biggestLine = lineIndex
+                                    biggestAngle = angle
+                                end
+                            end
+
+                            obtuse = biggestLine
+                        end
+
+                        for sideIndex = 1, 4 do
+                            local line = drawings.lines[sideIndex]
+                            local h1, h2, m, b = table.unpack(lines[sideIndex])
+
+                            local d = h2 - h1
+                            local mp = h1 + d * 0.5
+                            line.Position = UDim2.new(0, mp.X, 0, mp.Y)
+                            line.Rotation = math.deg(math.atan(d.Y / d.X))
+                            line.Size = UDim2.new(0, math.floor(d.Magnitude + 0.5), 0, math.abs(shape.Thickness))
+                        end
+
+                        if intersects then
+                            local l1 = lines[intersects]
+                            local l2 = lines[intersects == 3 and 1 or 4]
+                            local lt1, rt1 = table.unpack(drawings.triangles[1])
+                            local lt2, rt2 = table.unpack(drawings.triangles[2])
+                            local a1, b1, c1 = getPointOrder(intersection, l1[1], l1[2])
+                            local a2, b2, c2 = getPointOrder(intersection, l2[1], l2[2])
+                            renderTriangle(lt1, rt1, a1, b1, c1)
+                            renderTriangle(lt2, rt2, a2, b2, c2)
+                        else
+                            local l0 = lines[(obtuse < 3 and obtuse + 2) or obtuse - 2]
+                            local l1 = lines[obtuse]
+                            local lt1, rt1 = table.unpack(drawings.triangles[1])
+                            local lt2, rt2 = table.unpack(drawings.triangles[2])
+                            local a1, b1, c1 = getPointOrder(l1[1], l1[2], l0[1])
+                            local a2, b2, c2 = getPointOrder(l1[1], l0[2], l0[1])
+                            renderTriangle(lt1, rt1, a1, b1, c1)
+                            renderTriangle(lt2, rt2, a2, b2, c2)
+                        end
+                    end
+                end
+
+                if updateList.Filled ~= nil then
+                    if shape.Visible then
+                        for _, triangle in drawings.triangles do
+                            for _, drawing in triangle do
+                                drawing.Visible = updateList.Filled
+                            end
+                        end
+
+                        for _, drawing in drawings.lines do
+                            drawing.Visible = not updateList.Filled
+                        end
+                    end
+                end
+
+                if updateList.Visible ~= nil then
+                    if shape.Filled then
+                        for _, triangle in drawings.triangles do
+                            for _, drawing in triangle do
+                                drawing.Visible = updateList.Visible
+                            end
+                        end
+                    else
+                        for _, drawing in drawings.lines do
+                            drawing.Visible = updateList.Visible
+                        end
+                    end
+                end
+
+                if updateList.Transparency then
+                    for _, drawing in drawings.lines do
+                        drawing.Transparency = 1 - updateList.Transparency
+                    end
+
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing.ImageTransparency = 1 - updateList.Transparency
+                        end
+                    end
+                end
+
+                if updateList.Color then
+                    for _, drawing in drawings.lines do
+                        drawing.BackgroundColor3 = updateList.Color
+                    end
+
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing.ImageColor3 = updateList.Color
+                        end
+                    end
+                end
+
+                if updateList.ZIndex then
+                    for _, drawing in drawings.lines do
+                        drawing.ZIndex = updateList.ZIndex
+                    end
+
+                    for _, triangle in drawings.triangles do
+                        for _, drawing in triangle do
+                            drawing.ZIndex = updateList.ZIndex
+                        end
+                    end
+                end
+            end
+        end
+
+        cache.updates = {}
+    end
+
+    local function cleardrawcache()
+        for _, instanceList in cache.instances do
+            for _, instance in instanceList do
+                instance:Destroy()
+            end
+        end
+
+        return
+    end
+
+    local function isrenderobj(obj)
+        return table.find(cache.shapes, obj) ~= nil
+    end
+
+    local function getrenderproperty(obj, idx)
+        return obj[idx]
+    end
+
+    local function setrenderproperty(obj, idx, val)
+        obj[idx] = val
+        return
+    end
+
+    local function getgui()
+        return folder
+    end
+
+    getgenv().drawing = drawing
+    getgenv().getgui = getgui
+
+    game:GetService("RunService").RenderStepped:Connect(render)
+end
+
+do
+    local cache = {}
+
+    function cham.new(model, properties, hideParts, deleteImages, ignoreTransparency)
+        if model then
+            properties = properties or {}
+            local controlled = {}
+            local data = {model = model, parts = controlled, properties = properties, ignore = ignoreTransparency, hide = (type(hideParts) == "table" and hideParts)}
+            local parts = model:GetDescendants()
+            table.insert(parts, model)
+            table.insert(cache, data)
+
+            local function uncache()
+                table.remove(cache, table.find(cache, data))
+            end
+
+            local function classify(part)
+                if part:IsA("BasePart") then
+                    table.insert(controlled, part)
+                elseif deleteImages and (part.ClassName == "Decal" or part.ClassName == "Texture") then
+                    part:Destroy()
+                end
+            end
+
+            for _, part in parts do
+                classify(part)
+            end
+
+            table.insert(connectionList, model.DescendantAdded:Connect(classify))
+
+            return properties, uncache
+        end
+    end
+
+    local lastChamCheck = tick();
+    table.insert(connectionList, game:GetService("RunService").RenderStepped:Connect(function()
+        if tick() - lastChamCheck < 1/60 then return end;
+        lastChamCheck = tick();
+
+        for _, data in cache do
+            if data.model:IsDescendantOf(workspace) then
+                for _, part in data.parts do
+                    if data.hide and table.find(data.hide, part) then
+                        part.Transparency = 1
+                    end;
+
+                    if part.Transparency == 1 then continue end;
+                    for i, v in data.properties do
+                        if i == "Color" and part:IsA("SpecialMesh") then
+                            part.VertexColor = Vector3.new(v.R * 1.2, v.G * 1.2, v.B * 1.2)
+                        end
+
+                        part[i] = v
+                    end
+                end
+            end
+        end
+    end))
+end
+end)()
+
+LPH_JIT_MAX(function()
+    local moduleCache
+    for i, v in getgc(true) do
+        if type(v) == "table" and rawget(v, "ScreenCull") and rawget(v, "NetworkClient") then
+            moduleCache = v
+            break
+        end
+    end
+
+    local modules = {}
+    for name, data in moduleCache do
+        if data then
+            if type(data) == "table" then
+                modules[name] = data.module
+            else
+                modules[name] = data
+            end
+        end
+    end
+
+    local effects = modules.Effects
+    local vector = modules.VectorLib
+    local physics = modules.PhysicsLib
+    local raycastLib = modules.Raycast
+    local cframeLib = modules.CFrameLib
+    local recoil = modules.RecoilSprings
+    local network = modules.NetworkClient
+    local screenCull = modules.ScreenCull
+    local bulletcheck = modules.BulletCheck
+    local audioSystem = modules.AudioSystem
+    local bulletObject = modules.BulletObject
+    local charObject = modules.CharacterObject
+    local skinCaseUtils = modules.SkinCaseUtils
+    local firearmObject = modules.FirearmObject
+    local desktopHitBox = modules.DesktopHitBox
+    local cameraObject = modules.MainCameraObject
+    local playerRegistry = modules.PlayerRegistry
+    local publicSettings = modules.PublicSettings
+    local playerDataUtils = modules.PlayerDataUtils
+    local cameraInterface = modules.CameraInterface
+    local hudnotify = modules.HudNotificationConfig
+    local charInterface = modules.CharacterInterface
+    local contentInterface = modules.ContentInterface
+    local hudScopeInterface = modules.HudScopeInterface
+    local unscaledScreenGui = modules.UnscaledScreenGui
+    local replicationObject = modules.ReplicationObject
+    local thirdPersonObject = modules.ThirdPersonObject
+    local weaponObject = modules.WeaponControllerObject
+    local playerClient = modules.PlayerDataClientInterface
+    local roundSystem = modules.RoundSystemClientInterface
+    local weaponInterface = modules.WeaponControllerInterface
+    local replicationInterface = modules.ReplicationInterface
+    local crosshairsInterface = modules.HudCrosshairsInterface
+
+    local networkConnections
+    for i, v in getgc(true) do
+        if type(v) == "table" and rawget(v, "died") and rawget(v, "smallaward") then
+            networkConnections = v
+            break
+        end
+    end
+
+    getfenv(cameraInterface.setCameraType).print = function() end
+    getfenv(cameraInterface.setCameraType).warn = function() end
+
+    local players = game:GetService("Players")
+    local lighting = game:GetService("Lighting")
+    local workspace = game:GetService("Workspace")
+    local runService = game:GetService("RunService")
+    local httpService = game:GetService("HttpService")
+    local teleportService = game:GetService("TeleportService")
+    local userInputService = game:GetService("UserInputService")
+    local camera = workspace.CurrentCamera
+    local ignore = workspace.Ignore
+    local misc = ignore.Misc
+    local localplayer = players.LocalPlayer
+    local currentObj, started, fakeRepObject, aimbotting
+    local movementCache = {time = {}, position = {}}
+    local ticketCache = {}
+
+    local backtrackObjects = Instance.new("Folder", workspace)
+    local hitboxObjects = Instance.new("Folder", workspace)
+    local aimbotfov = drawing.new("Circle")
+    local aimbotdeadfov = drawing.new("Circle")
+    local silentaimfov = drawing.new("Circle")
+    local silentaimdeadfov = drawing.new("Circle")
+    local crossdot = drawing.new("Square")
+    local cross1 = drawing.new("Line")
+    local cross2 = drawing.new("Line")
+    local cross3 = drawing.new("Line")
+    local cross4 = drawing.new("Line")
+
+    local timeLag = 0.1
+    local timeSkip = 0.4
+    local timeRange = timeLag + timeSkip
+
+    fakeRepObject = replicationObject.new(setmetatable({}, {
+        __index = function(self, index)
+            if index == "GetPropertyChangedSignal" then
+                return function(_, property)
+                    return localplayer:GetPropertyChangedSignal(property)
+                end
+            end
+
+            return localplayer[index]
+        end,
+        __newindex = function(self, index, value)
+            localplayer[index] = value
+            return
+        end
+    }))
+
+    local pathfinding = loadstring(game:HttpGet("https://raw.githubusercontent.com/iRay888/wapus/refs/heads/main/pathfinding.lua "))()
+
+    local physicsignore = {workspace.Terrain, ignore, workspace.Players, camera, hitboxObjects, backtrackObjects}
+    local raycastparameters = RaycastParams.new()
+    local function raycast(origin, direction, filterlist, whitelist)
+        raycastparameters.IgnoreWater = true
+        raycastparameters.FilterDescendantsInstances = filterlist or physicsignore
+        raycastparameters.FilterType = Enum.RaycastFilterType[whitelist and "Whitelist" or "Blacklist"]
+
+        local result = workspace:Raycast(origin, direction, raycastparameters)
+        return result and result.Instance, result and result.Position, result and result.Normal
+    end
+
+    local function getClosest(origin, fov, deadfov, visibleCheck, partName)
+        local distance = fov or math.huge
+        local position, closestPlayer, part
+
+        replicationInterface.operateOnAllEntries(function(player, entry)
+            local character = entry._thirdPersonObject and entry._thirdPersonObject._characterModelHash
+
+            if character and entry._isEnemy then
+                local localposition = camera.CFrame.Position
+                local target = character[partName].Position
+
+                if not visibleCheck or not raycast(localposition, target - localposition, physicsignore) then
+                    local screenPosition, onscreen = camera:WorldToViewportPoint(target)
+                    local screenDistance = (Vector2.new(screenPosition.X, screenPosition.Y) - origin).Magnitude
+
+                    if screenPosition.Z > 0 and screenDistance < distance and (not deadfov or screenDirection >= deadfov) then
+                        part = character[partName]
+                        position = target
+                        distance = screenDistance
+                        closestPlayer = entry
+                    end
+                end
+            end
+        end)
+
+        return position, closestPlayer, part
+    end
+
+    local killedPlayers = {}
+    local ignoredPlayers = {}
+    local function getClosestPlayers(position, ignoreCheck, onlyTargets, useWhitelist)
+        local closestCharacters
+        local characterData
+
+        replicationInterface.operateOnAllEntries(function(player, entry)
+            local character = entry._thirdPersonObject and entry._thirdPersonObject._characterModelHash
+
+            if entry._receivedPosition and entry._velspring.t and character and entry._isEnemy and character.Head and (not ignoreCheck or (not killedPlayers[player] and not ignoredPlayers[player])) then
+                if (not useWhitelist or playerStatus[player] ~= "Friendly") and (not onlyTargets or playerStatus[player] == "Target") then
+                    local playerDistance = (character.Head.Position - position).Magnitude
+                    local playerData = {character, playerDistance}
+
+                    if not characterData then
+                        characterData = {playerData}
+                        closestCharacters = {entry}
+                    else
+                        for charIndex = #characterData, 1, -1 do
+                            if playerDistance > characterData[charIndex][2] then
+                                table.insert(characterData, charIndex + 1, playerData)
+                                table.insert(closestCharacters, charIndex + 1, entry)
+                                break
+                            end
+                        end
+
+                        if not table.find(characterData, playerData) then
+                            table.insert(characterData, 1, playerData)
+                            table.insert(closestCharacters, 1, entry)
+                        end
+                    end
+                end
+            end
+        end)
+
+        return closestCharacters
+    end
+
+    local function trajectory(o, a, t, s)
+        local f = -a
+        local ld = t - o
+        local a = f:Dot(f)
+        local b = 4 * ld:Dot(ld)
+        local k = (4 * (f:Dot(ld) + s * s)) / (2 * a)
+        local v = (k * k - b / a) ^ 0.5
+        local t, t0 = k - v, k + v
+
+        t = t < 0 and t0 or t; t = t ^ 0.5
+        return f * t / 2 + ld / t, t
+    end
+
+    local function solve(v44, v45, v46, v47, v48)
+        if not v44 then
+            return
+        elseif v44 > -1.0E-10 and v44 < 1.0E-10 then
+            return solve(v45, v46, v47, v48)
+        else
+            if v48 then
+                local v49 = -v45 / (4 * v44)
+                local v50 = (v46 + v49 * (3 * v45 + 6 * v44 * v49)) / v44
+                local v51 = (v47 + v49 * (2 * v46 + v49 * (3 * v45 + 4 * v44 * v49))) / v44
+                local v52 = (v48 + v49 * (v47 + v49 * (v46 + v49 * (v45 + v44 * v49)))) / v44
+                if v51 > -1.0E-10 and v51 < 1.0E-10 then
+                    local v53, v54 = solve(1, v50, v52)
+                    if not v54 or v54 < 0 then
+                        return
+                    else
+                        local v55 = math.sqrt(v53)
+                        local v56 = math.sqrt(v54)
+                        return v49 - v56, v49 - v55, v49 + v55, v49 + v56
+                    end
+                else
+                    local v57, _, v59 = solve(1, 2 * v50, v50 * v50 - 4 * v52, -v51 * v51)
+                    local v60 = v59 or v57
+                    local v61 = math.sqrt(v60)
+                    local v62, v63 = solve(1, v61, (v60 + v50 - v51 / v61) / 2)
+                    local v64, v65 = solve(1, -v61, (v60 + v50 + v51 / v61) / 2)
+                    if v62 and v64 then
+                        return v49 + v62, v49 + v63, v49 + v64, v49 + v65
+                    elseif v62 then
+                        return v49 + v62, v49 + v63
+                    elseif v64 then
+                        return v49 + v64, v49 + v65
+                    end
+                end
+            elseif v47 then
+                local v66 = -v45 / (3 * v44);
+                local v67 = -(v46 + v66 * (2 * v45 + 3 * v44 * v66)) / (3 * v44)
+                local v68 = -(v47 + v66 * (v46 + v66 * (v45 + v44 * v66))) / (2 * v44)
+                local v69 = v68 * v68 - v67 * v67 * v67
+                local v70 = math.sqrt((math.abs(v69)))
+                if v69 > 0 then
+                    local v71 = v68 + v70
+                    local v72 = v68 - v70
+                    v71 = v71 < 0 and -(-v71) ^ 0.3333333333333333 or v71 ^ 0.3333333333333333
+                    local v73 = v72 < 0 and -(-v72) ^ 0.3333333333333333 or v72 ^ 0.3333333333333333
+                    return v66 + v71 + v73
+                else
+                    local v74 = math.atan2(v70, v68) / 3
+                    local v75 = 2 * math.sqrt(v67)
+                    return v66 - v75 * math.sin(v74 + 0.5235987755982988), v66 + v75 * math.sin(v74 - 0.5235987755982988), v66 + v75 * math.cos(v74)
+                end;
+            elseif v46 then
+                local v76 = -v45 / (2 * v44)
+                local v77 = v76 * v76 - v46 / v44
+                if v77 < 0 then
+                    return
+                else
+                    local v78 = math.sqrt(v77)
+                    return v76 - v78, v76 + v78
+                end
+            elseif v45 then
+                return -v45 / v44
+            end
+            return
+        end
+    end
+
+    local function complexTrajectory(o, a, t, s, e)
+        local ld = t - o
+        a = -a
+        e = e or Vector3.zero
+
+        local r1, r2, r3, r4 = solve(
+            a:Dot(a) * 0.25,
+            a:Dot(e),
+            a:Dot(ld) + e:Dot(e) - s^2,
+            ld:Dot(e) * 2,
+            ld:Dot(ld)
+        )
+
+        local x = (r1>0 and r1) or (r2>0 and r2) or (r3>0 and r3) or r4
+        local v = (ld + e*x + 0.5*a*x^2) / x
+        return v, x
+    end
+
+    local function toanglesyx(v)
+        local x, y, z = v.x, v.y, v.z
+        return math.asin(y / (x * x + y * y + z * z) ^ 0.5), math.atan2(-x, -z), 0
+    end
+
+    local newFrameTime = 1 / 200
+    local frameAcceleration = Vector3.new(0, -workspace.Gravity, 0)
+    local function simulateBullet(origin, velocity, penetration)
+        local frames = {}
+        local wallHits = {}
+        local newTime = 0
+        local newOrigin = origin
+        local newVelocity = velocity
+        local newPenetration = penetration
+        local ignoreList = {table.unpack(physicsignore)}
+
+        while (newTime < 1) do
+            local frameTime = newFrameTime
+            local motion = (frameTime * newVelocity) + (((frameTime * frameTime) / 2) * frameAcceleration)
+            local hit, enter = raycast(newOrigin, motion, ignoreList)
+
+            if hit and hit.CanCollide and hit.Transparency ~= 1 and hit.Name ~= "Window" then
+                local canShoot = false
+                local normal = motion.unit
+                local maxExtent = hit.Size.magnitude * normal
+                local _, exit = raycast(enter + maxExtent, -maxExtent, {hit}, true)
+
+                if exit then
+                    canShoot = true
+                    newPenetration = newPenetration - normal:Dot(exit - enter)
+
+                    if (newPenetration < 0) then
+                        table.insert(frames, {newOrigin, enter})
+                        table.insert(wallHits, enter)
+                        return frames, wallHits
+                    end
+                else
+                    canShoot = true
+                end
+
+                if canShoot then
+                    table.insert(wallHits, exit)
+                    table.insert(wallHits, enter)
+                    table.insert(ignoreList, hit)
+                    table.insert(frames, {newOrigin, exit})
+                    local timePassed = (motion:Dot(enter - newOrigin) / motion:Dot(motion)) * frameTime
+                    newOrigin = enter + (0.01 * (newOrigin - enter).unit)
+                    newVelocity = newVelocity + (timePassed * frameAcceleration)
+                    newTime = newTime + timePassed
+                end
+            else
+                table.insert(frames, {newOrigin, newOrigin + motion})
+                newOrigin = newOrigin + motion
+                newVelocity = newVelocity + (frameTime * frameAcceleration)
+                newTime = newTime + frameTime
+            end
+        end
+
+        return frames, wallHits
+    end
+
+    local scanVerticies = {
+        Vector3.new(0, 0, -1),
+        Vector3.new(0, -1, 0),
+        Vector3.new(-1, 0, 0),
+        Vector3.new(0, 1, 0),
+        Vector3.new(1, 0, 0)
+    }
+    local function getPositionOffsets(origin, target, offset)
+        if offset then
+            local cframe = CFrame.new(origin, target) * CFrame.Angles(0, 0, math.rad(math.random(1, 90)))
+            local offsets = {}
+
+            for vertexIndex = 1, #scanVerticies do
+                table.insert(offsets, cframe * (scanVerticies[vertexIndex] * offset))
+            end
+
+            return offsets
+        end
+
+        return {origin}
+    end
+
+    local raycastFunc = raycastLib.raycast
+    function raycastLib.raycast(origin, direction, ignoreList, ignoreFunc, a5)
+        if getfenv(ignoreFunc).script == getfenv(bulletcheck).script then
+            ignoreFunc = function(part)
+                if not part.CanCollide then
+                    return true
+                elseif part.Transparency == 1 then
+                    return true
+                elseif part:IsDescendantOf(hitboxObjects) or part:IsDescendantOf(backtrackObjects) then
+                    return true
+                else
+                    return
+                end
+            end
+        end
+
+        return raycastFunc(origin, direction, ignoreList, ignoreFunc, a5)
+    end
+
+    local raycastStep = 1 / 30
+    local function scanPositions(origin, target, accel, speed, penetration)
+        local origins = getPositionOffsets(origin, target, Toggles.FirePositionScanning.Value and Options.FirePositionOffset.Value)
+        local targets = getPositionOffsets(target, origin, Toggles.HitPositionScanning.Value and Options.HitPositionOffset.Value)
+
+        for originIndex = 1, #origins do
+            local newOrigin = origins[originIndex]
+
+            for targetIndex = 1, #targets do
+                local newTarget = targets[targetIndex]
+                local velocity, hitTime = trajectory(newOrigin, accel, newTarget, speed)
+
+                if bulletcheck(newOrigin, newTarget, velocity, accel, penetration, raycastStep) then
+                    return newOrigin, newTarget, velocity, hitTime
+                end
+            end
+        end
+
+        return false
+    end
+
+    local function getBarrelLocation()
+        local controller = weaponInterface.getActiveWeaponController()
+        local weapon = controller and controller:getActiveWeapon()
+        return weapon and not weapon._aiming and weapon._barrelPart and camera:WorldToViewportPoint(weapon._barrelPart.CFrame * Vector3.new(0, 0, -100))
+    end
+
+    local teleportData
+    local function initTeleport(origin, target)
+        local interval = astar.interval
+        astar.interval = 5
+        local path = astar:findpath(origin, target, 9.9, 0)
+        astar.interval = interval
+
+        if not path then
+            return false
+        end
+
+        table.insert(path, 1, origin)
+        table.insert(path, target)
+        teleporting = true
+        teleportData = {
+            length = #path,
+            path = path,
+            index = 1,
+            time = nil
+        }
+    end
+
+    local startTime = os.clock()
+    local pi = math.pi
+    local tau = 2 * pi
+    local quarter = pi * 0.5
+    local rad = math.rad
+    local clamp = math.clamp
+    local function applyAAAngles(angles)
+        local x, y, z = angles.X, angles.Y, angles.Z
+
+        if Toggles.Pitch.Value then
+            local addition = rad(Options.PitchAmount.Value) - quarter
+
+            if string.find(string.lower(Options.PitchMode.Value), "abs") then
+                x = addition
+            else
+                x += addition
+            end
+
+            x = clamp(x, -quarter, quarter)
+        end
+
+        if Toggles.Yaw.Value then
+            local addition = rad(Options.YawAmount.Value)
+
+            if string.find(string.lower(Options.YawMode.Value), "rel") then
+                y += addition
+            else
+                y = addition
+            end
+        end
+
+        if Toggles.SpinBot.Value then
+            y += (os.clock() - startTime) * math.rad(Options.SpinSpeed.Value) * ((Options.SpinDirection.Value == "Left" and 1) or -1)
+        end
+
+        return Vector3.new(x, y, z)
+    end
+
+    local ticket = 0
+    local ticketAddition = 0
+    local flyUpdateDelay = 1 / 16
+    local timeUpdates = {
+        equip = 2,
+        newbullets = 3,
+        bullethit = 6,
+        knifehit = 4,
+        newgrenade = 3,
+        spotplayers = 2,
+        updatesight = 3,
+    }
+    local newSpawnCache = {
+        currentAddition = 0,
+        updateDebt = 0,
+        spawnTime = 0,
+        latency = 0
+    }
+    local unlockCamos = false
+    local unlockKnives = false
+    local unlockAttachments = false
+    local unlockAll = false
+    local realWeapons = {}
+    local fakeWeapons = {}
+    local chanceOne, chanceTwo
+    local send = network.send
+    local fakelag = {
+        lastRefreshPosition = nil;
+    };
+    function network:send(name, ...)
+        if Toggles.ThirdPerson.Value and Toggles.ShowCharacter.Value then
+            if name == "spawn" then
+                if not started then
+                    started = true
+                end
+            end
+
+            if currentObj then
+                if name == "equip" then
+                    local slot = ...
+
+                    fakeRepObject:setActiveIndex(slot)
+                    if slot ~= 3 then
+                        currentObj:equip(slot)
+                    else
+                        currentObj:equipMelee()
+                    end
+                elseif name == "stab" then
+                    currentObj:stab()
+                elseif name == "aim" then
+                    local aiming = ...
+                    currentObj:setAim(aiming)
+                elseif name == "sprint" then
+                    local sprinting = ...
+                    currentObj:setSprint(sprinting)
+                elseif name == "stance" then
+                    local stance = ...
+
+                    if (not Toggles.AntiAim.Value or not Toggles.ForceStance.Value or not Toggles.ApplyAntiAimToCharacter.Value) and currentObj then
+                        currentObj:setStance(stance)
+                    end
+                elseif name == "newbullets" then
+                    currentObj:kickWeapon(nil, nil, nil, 0)
+                end
+            end
+        end
+
+        if name == "spawn" then
+            teleporting = false
+            hitboxObjects:ClearAllChildren()
+            newSpawnCache = {
+                currentAddition = newSpawnCache.currentAddition or 0,
+                latency = newSpawnCache.latency or 0,
+                updateDebt = 0,
+                spawnTime = os.clock(),
+                spawned = true
+            }
+        elseif name == "repupdate" then
+            local position, angles, angles2, time = ...
+            local clockTime = os.clock()
+
+            if teleporting then
+                if not teleportData.time then
+                    local index = teleportData.index
+
+                    teleportData.time = time
+                    send(self, name, teleportData.path[index], angles, angles2, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+
+                    index += 1
+                    teleportData.index = index
+
+                    if index > teleportData.length then
+                        newSpawnCache.lastUpdate = position
+                        send(self, name, position, angles, angles2, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+                    else
+                        send(self, name, teleportData.path[index], angles, angles2, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+                    end
+
+                    return
+                else
+                    if teleportData.index > teleportData.length then
+                        if teleportData.teleportPosition then
+                            local root = charInterface.getCharacterObject()
+                            root = root and root:getRealRootPart()
+
+                            if root then
+                                root.Position = teleportData.teleportPosition
+                            end
+                        end
+
+                        teleporting = false
+                    end
+
+                    teleportData.time = nil
+                    return
+                end
+            end
+
+            if newSpawnCache.noclipping then
+                if clockTime > newSpawnCache.noclipstart then
+                    local rootPart = charInterface.getCharacterObject():getRealRootPart()
+                    local partList = workspace:GetPartsInPart(rootPart, OverlapParams.new())
+                    local touching = {}
+
+                    for _, part in partList do
+                        local ignore = false
+
+                        for _, ignoring in physicsignore do
+                            if part:IsDescendantOf(ignoring) or not part.CanCollide then
+                                ignore = true
+                                continue
+                            end
+                        end
+
+                        if not ignore then
+                        table.insert(touching, part)
+                        end
+                    end
+
+                    if #touching == 0 then
+                        if initTeleport(newSpawnCache.lastUpdate, position) ~= false then
+                            newSpawnCache.noclipping = false
+                        end
+                    end
+                end
+
+                return
+            elseif Toggles.Noclip.Value and newSpawnCache.lastUpdate then
+                local hit = raycast(newSpawnCache.lastUpdate, position - newSpawnCache.lastUpdate, physicsignore)
+
+                if hit then
+                    newSpawnCache.noclipping = true
+                    newSpawnCache.noclipstart = clockTime + 0.1
+                    position = newSpawnCache.lastUpdate
+                end
+            end
+
+            if newSpawnCache.updateDebt > 0 then
+                newSpawnCache.updateDebt -= 1
+                return
+            end
+
+            if Toggles.FakeLag.Value then
+                if not fakelag.lastRefreshPosition or not fakelag.lastRefreshTime then
+                    fakelag.lastRefreshPosition = position;
+                    fakelag.lastRefreshTime = tick();
+                end;
+
+                if ((position - fakelag.lastRefreshPosition).Magnitude > Options.RefreshDistance.Value) or tick() - fakelag.lastRefreshTime > Options.RefreshRate.Value then
+                    fakelag.lastRefreshPosition = position;
+                    fakelag.lastRefreshTime = tick();
+
+                    if Toggles.RandomizePosition.Value then
+                        local xaxis, yaxis, zaxis = Options.XAxisFactor.Value, 0, Options.ZAxisFactor.Value;
+                        local xoff, yoff, zoff = math.random(-xaxis, xaxis), math.random(-yaxis, yaxis), math.random(-zaxis, zaxis);
+
+                        position += Vector3.new(xoff, yoff, zoff);
+                    end;
+                else
+                    return;
+                end;
+            else
+                fakelag.lastRefreshPosition = nil;
+                fakelag.lastRefreshTime = tick();
+            end;
+
+            if Toggles.AntiAim.Value then
+                angles = applyAAAngles(angles)
+                angles2 = angles * 0.99
+            end
+
+            if Toggles.WalkSpeed.Value and newSpawnCache.lastUpdate then
+                send(self, name, newSpawnCache.lastUpdate, angles, angles2, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+                newSpawnCache.updateDebt += 1
+            end;
+
+            newSpawnCache.lastUpdateTime = time
+            newSpawnCache.lastUpdate = position
+            return send(self, name, position, angles, angles2, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+        elseif name == "newbullets" then
+            local uniqueId, bulletData, time = ...
+
+            ticket = ticket + #bulletData.bullets
+
+            for _, bullet in bulletData.bullets do
+                bullet[2] = bullet[2] + ticketAddition
+            end
+
+            if Toggles.RageBot.Value then
+                return
+            end
+
+            if Toggles.SilentAim.Value and (Options.HitChance.Value >= chanceOne) then
+                local target, entry, part = getClosest(silentaimfov.Position, Toggles.SilentAimUseFOV.Value and silentaimfov.Radius, Toggles.SilentAimUseDeadFOV.Value and silentaimdeadfov.Radius, Toggles.SilentAimVisibleCheck.Value, (Options.HeadShotChance.Value >= chanceTwo) and "Head" or "Torso")
+
+                if target then
+                    local player = entry._player
+                    local velocity = complexTrajectory(bulletData.firepos, publicSettings.bulletAcceleration, target, weaponInterface.getActiveWeaponController():getActiveWeapon()._weaponData.bulletspeed, (movementCache.position[player][15] - movementCache.position[player][1]) / (movementCache.time[15] - movementCache.time[1])).Unit
+
+                    for _, bullet in bulletData.bullets do
+                        bullet[1] = velocity
+                    end
+                end
+            end
+
+            return send(self, name, uniqueId, bulletData, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+        elseif name == "bullethit" then
+            local uniqueId, player, position, partName, theTicket, time = ...
+            theTicket = theTicket + ticketAddition
+
+            if Toggles.RageBot.Value then
+                return
+            end
+
+            if ticketCache[theTicket] then
+                return
+            end
+
+            ticketCache[theTicket] = true
+            return send(self, name, uniqueId, player, position, partName, theTicket, time + newSpawnCache.latency + newSpawnCache.currentAddition)
+        elseif name == "falldamage" and Toggles.NoFallDamage.Value then
+            return
+        elseif name == "stance" then
+            newSpawnCache.stance = ...
+        elseif timeUpdates[name] then
+            local args = table.pack(...)
+
+            if name == "equip" then
+                local slot = args[1]
+                newSpawnCache.slot = slot
+            end
+
+            args[timeUpdates[name]] += newSpawnCache.latency + newSpawnCache.currentAddition
+            return send(self, name, table.unpack(args))
+        elseif name == "ping" then
+            local a, b, c = ...
+            newSpawnCache.hasPinged = true
+
+            local add = newSpawnCache.latency + newSpawnCache.currentAddition
+            return send(self, name, a, b + add, c + add)
+        elseif name == "changeCamo" and unlockCamos then
+            return
+        elseif name == "changeAttachment" and unlockAttachments then
+            return
+        elseif name == "changeWeapon" then
+            local slot, weapon = ...
+
+            if unlockKnives and slot == "Knife" then
+                return
+            end
+
+            if unlockAll then
+                local playerData = playerClient.getPlayerData()
+                local class = playerDataUtils.getClassData(playerData).curclass
+                local newPlayerData = table.clone(playerData)
+                newPlayerData.unlockAll = false
+
+                if slot == "Primary" then
+                    fakeWeapons[class][1] = weapon
+
+                    if playerDataUtils.ownsWeapon(newPlayerData, weapon) then
+                        realWeapons[class][1] = weapon
+                    end
+                elseif slot == "Secondary" then
+                    fakeWeapons[class][2] = weapon
+
+                    if playerDataUtils.ownsWeapon(newPlayerData, weapon) then
+                        realWeapons[class][2] = weapon
+                    end
+                end
+            end
+        elseif name == "flaguser" or name == "debug" or name == "logmessage" then
+            return
+        end
+
+        if Toggles.AntiAim.Value then
+            if name == "stance" and Toggles.ForceStance.Value then
+                local stance = ...
+                stance = string.lower(Options.SetStance.Value)
+
+                if Toggles.ApplyAntiAimToCharacter.Value and currentObj then
+                    currentObj:setStance(stance)
+                end
+
+                return send(self, name, stance)
+            end
+        end
+
+        return send(self, name, ...)
+    end
+
+    local preparePickUpFirearm = weaponObject.preparePickUpFirearm
+    function weaponObject:preparePickUpFirearm(slot, name, attachments, attData, camoData, magAmmo, spareAmmo, newId, wasClient, ...)
+        local wepData = {
+            weaponName = name,
+            weaponAttachments = attachments,
+            weaponAttData = addData,
+            weaponCamo = camoData
+        }
+
+        fakeRepObject:setActiveIndex(slot)
+        fakeRepObject:swapWeapon(slot, wepData)
+        if currentObj then
+            currentObj:buildWeapon(slot)
+        end
+
+        return preparePickUpFirearm(self, slot, name, attachments, attData, camoData, magAmmo, spareAmmo, newId, wasClient, ...)
+    end
+
+    local preparePickUpMelee = weaponObject.preparePickUpMelee
+    function weaponObject:preparePickUpMelee(name, camoData, newId, wasClient, ...)
+        local wepData = {
+            weaponName = name,
+            weaponCamo = camoData
+        }
+
+        fakeRepObject:setActiveIndex(3)
+        fakeRepObject:swapWeapon(3, wepData)
+        if currentObj then
+            currentObj:buildWeapon(3)
+        end
+
+        return preparePickUpMelee(self, name, camoData, newId, wasClient, ...)
+    end
+
+    local step = screenCull.step
+    screenCull.step = LPH_NO_VIRTUALIZE(function(...)
+        step(...)
+
+        if Toggles.ThirdPerson.Value then
+            local controller = weaponInterface.getActiveWeaponController()
+
+            if controller and (Toggles.ShowCharacterWhileAiming.Value or not controller:getActiveWeapon()._aiming) then
+                local cameraOffset = Vector3.new(Options.CameraOffsetX.Value, Options.CameraOffsetY.Value, Options.CameraOffsetZ.Value)
+                local didHit = false
+
+                if Toggles.CameraOffsetAlwaysVisible.Value then
+                    local oldPosition = camera.CFrame.Position
+                    local newPosition = camera.CFrame * cameraOffset
+                    local dir = newPosition - oldPosition
+                    local hit, position = raycast(oldPosition, dir)
+
+                    if hit then
+                        camera.CFrame *= CFrame.new(cameraOffset * ((position - oldPosition).Magnitude / cameraOffset.Magnitude) * 0.99)
+                        didHit = true
+                    end
+                end
+
+                if not didHit then
+                    camera.CFrame *= CFrame.new(cameraOffset)
+                end
+            end
+        end
+    end)
+
+    local setCharacterRender = thirdPersonObject.setCharacterRender
+    function thirdPersonObject:setCharacterRender(render)
+        if Toggles.ThirdPerson.Value then
+            return setCharacterRender(self, render or (self._player ~= localplayer and camera:WorldToViewportPoint(self._replicationObject._receivedPosition or self:getRootPart().Position).Z > 0))
+        end
+
+        return setCharacterRender(self, render)
+    end
+
+    local newbullet = bulletObject.new
+    function bulletObject.new(bulletData)
+        if bulletData.onplayerhit then
+            if unlockAll then
+                local controller = weaponInterface.getActiveWeaponController()
+                local data = controller:getActiveWeapon():getWeaponData()
+                local displayname = data.displayname or data.name
+                local name = fakeWeapons[playerDataUtils.getClassData(playerClient.getPlayerData()).curclass][controller:getActiveWeaponIndex()]
+
+                if displayname == name then
+                    local serverSpeed = contentInterface.getWeaponData(name).bulletspeed
+                    bulletData.velocity = bulletData.velocity.Unit * serverSpeed
+                end
+            end
+
+            if Toggles.RageBot.Value then
+                return
+            end
+
+            if Toggles.SilentAim.Value and (Options.HitChance.Value >= chanceOne) then
+                local target, entry, part = getClosest(silentaimfov.Position, Toggles.SilentAimUseFOV.Value and silentaimfov.Radius, Toggles.SilentAimUseDeadFOV.Value and silentaimdeadfov.Radius, Toggles.SilentAimVisibleCheck.Value, (Options.HeadShotChance.Value >= chanceTwo) and "Head" or "Torso")
+
+                if target then
+                    local player = entry._player
+
+                    if target and movementCache.position[player] then
+                        local origin = bulletData.position
+                        local velocity = complexTrajectory(origin, bulletData.acceleration, target, bulletData.velocity.Magnitude, movementCache.position[player][15] and (movementCache.position[player][15] - movementCache.position[player][1]) / (movementCache.time[15] - movementCache.time[1]) or Vector3.zero)
+                        bulletData.velocity = velocity
+                    end
+                end
+            end
+
+            if Toggles.BulletTracers.Value or Toggles.ImpactPoints.Value then
+                local frames, hits = simulateBullet(bulletData.position, bulletData.velocity, bulletData.penetrationdepth)
+
+                if Toggles.BulletTracers.Value then
+                    local endColor = Options.ColorOne.Value
+                    local startColor = Options.ColorTwo.Value
+                    local diameter = Options.TracersSize.Value
+                    local frameCount = #frames
+
+                    for frame = 1, frameCount do
+                        local origin, target = table.unpack(frames[frame])
+                        local distance = (origin - target).Magnitude
+                        local tracer = Instance.new("Part")
+                        tracer.Material = Enum.Material[Options.TracersMaterial.Value]
+                        tracer.Transparency = Options.TracersTransparency.Value * 0.01
+                        tracer.Anchored = true
+                        tracer.CanCollide = false
+                        tracer.Color = startColor:lerp(endColor, (frame - 1) / math.max(frameCount - 1, 1))
+                        tracer.Size = Vector3.new(distance, diameter, diameter)
+                        tracer.Shape = Enum.PartType.Cylinder
+                        tracer.CFrame = (CFrame.new(origin, target) * CFrame.Angles(0, math.rad(90), 0)) * CFrame.new(Vector3.new(distance * 0.5, 0, 0))
+                        tracer.Parent = ignore
+
+                        task.delay(Options.Duration.Value, function()
+                            local step = (1 - tracer.Transparency) / 10
+
+                            for i = 1, 10 do
+                                tracer.Transparency = tracer.Transparency + step
+                                task.wait(0.05)
+                            end
+
+                            tracer:Destroy()
+                        end)
+                    end
+                end
+
+                if Toggles.ImpactPoints.Value then
+                    for wall = 1, #hits do
+                        local point = Instance.new("Part")
+                        point.Material = Enum.Material[Options.PointsMaterial.Value]
+                        point.Transparency = Options.PointsTransparency.Value * 0.01
+                        point.Anchored = true
+                        point.CanCollide = false
+                        point.Color = Options.PointsColor.Value
+                        point.Size = Vector3.new(0.25, 0.25, 0.25)
+                        point.Shape = Enum.PartType.Ball
+                        point.Position = hits[wall]
+                        point.Parent = ignore
+
+                        task.delay(Options.Duration.Value, function()
+                            local step = (1 - point.Transparency) / 10
+
+                            for i = 1, 10 do
+                                point.Transparency = point.Transparency + step
+                                task.wait(0.05)
+                            end
+
+                            point:Destroy()
+                        end)
+                    end
+                end
+            end
+
+            if Toggles.Backtracking.Value or Toggles.HitBoxes.Value then
+                local ontouch = bulletData.ontouch
+                local extra = bulletData.extra
+
+                bulletData.ontouch = function(self, part, position, normal, exit, exitnorm)
+                    if not ticketCache[extra.bulletTicket] then
+                        if Toggles.HitBoxes.Value and part:IsDescendantOf(hitboxObjects) then
+                            ticketCache[extra.bulletTicket] = true
+                            send(network, "bullethit", extra.uniqueId, players[part.Name], position, Options.HitPart.Value, extra.bulletTicket + ticketAddition, network.getTime() + newSpawnCache.latency + newSpawnCache.currentAddition)
+                        elseif Toggles.Backtracking.Value and part:IsDescendantOf(backtrackObjects) then
+                            local model = part
+
+                            while (model.ClassName ~= "Model" or model.Parent.ClassName ~= "Folder") do
+                                model = model.Parent
+                            end
+
+                            local player = players[model.Name]
+                            local entry = replicationInterface.getEntry(player)
+                            local head = entry._thirdPersonObject and entry._thirdPersonObject._characterModelHash and entry._thirdPersonObject._characterModelHash.Head
+
+                            ticketCache[extra.bulletTicket] = true
+                            send(network, "bullethit", extra.uniqueId, player, position, (part == head) and "Head" or "Torso", extra.bulletTicket + ticketAddition, network.getTime() + newSpawnCache.latency + newSpawnCache.currentAddition)
+                        end
+                    end
+
+                    return ontouch(self, part, position, normal, exit, exitnorm)
+                end
+            end
+        end
+
+        return newbullet(bulletData)
+    end
+
+    local screenGui = unscaledScreenGui.getScreenGui()
+    local frontLayer = screenGui.DisplayScope.ImageFrontLayer
+    local rearLayer = screenGui.DisplayScope.ImageRearLayer
+    local updateScope = hudScopeInterface.updateScope
+    function hudScopeInterface.updateScope(...)
+        if Toggles.NoSniperScope.Value then
+            frontLayer.ImageTransparency = 1
+            rearLayer.ImageTransparency = 1
+
+            for layerIndex = 1, 2 do
+                local layer = layerIndex == 1 and frontLayer or rearLayer
+
+                for _, frame in layer:GetChildren() do
+                    if frame.ClassName == "Frame" then
+                        frame.Visible = false
+                    end
+                end
+            end
+        else
+            frontLayer.ImageTransparency = 0
+            rearLayer.ImageTransparency = 0
+
+            for layerIndex = 1, 2 do
+                local layer = layerIndex == 1 and frontLayer or rearLayer
+
+                for _, frame in layer:GetChildren() do
+                    if frame.ClassName == "Frame" then
+                        frame.Visible = true
+                    end
+                end
+            end
+        end
+
+        return updateScope(...)
+    end
+
+    local applyImpulse = recoil.applyImpulse
+    function recoil.applyImpulse(...)
+        if aimbotting or Toggles.NoRecoil.Value then
+            return
+        end
+
+        return applyImpulse(...)
+    end
+
+    local reload = firearmObject.reload
+    function firearmObject:reload()
+        if Toggles.InstantReload.Value and self._spareCount > 0 then
+            if self._spareCount >= self._weaponData.magsize then
+                self._spareCount = self._spareCount - (self._weaponData.magsize - self._magCount)
+                self._magCount = self._weaponData.magsize
+            else
+                self._magCount = self._spareCount
+                self._spareCount = 0
+            end
+
+            send(network, "reload")
+
+            return
+        end
+
+        return reload(self)
+    end
+
+    local computeWalkSway = firearmObject.computeWalkSway
+    function firearmObject:computeWalkSway(dy, dx)
+        if Toggles.NoWalkSway.Value or aimbotting then
+            dy = 0
+            dx = 0
+        end
+
+        return computeWalkSway(self, dy, dx)
+    end
+
+    local computeGunSway = firearmObject.computeGunSway
+    function firearmObject.computeGunSway(...)
+        if Toggles.NoGunSway.Value or aimbotting then
+            return CFrame.identity
+        end
+
+        return computeGunSway(...)
+    end
+
+    local fromAxisAngle = cframeLib.fromAxisAngle
+    function cframeLib.fromAxisAngle(x, y, z)
+        if aimbotting then
+            local controller = weaponInterface.getActiveWeaponController()
+            local weapon = controller and controller:getActiveWeapon()
+
+            return (weapon and weapon._blackScoped and CFrame.identity) or fromAxisAngle(x, y, z)
+        end
+
+        return fromAxisAngle(x, y, z)
+    end
+
+    local getWeaponData = contentInterface.getWeaponData
+    function contentInterface.getWeaponData(weaponName, makeClone)
+        local data = getWeaponData(weaponName, makeClone)
+
+        if makeClone then
+            setreadonly(data, false)
+
+            if Toggles.NoSpread.Value then
+                data.hipfirespread = 0
+                data.hipfirestability = 99999
+                data.hipfirespreadrecover = 99999
+            end
+
+            if Toggles.SmallCrosshair.Value then
+                data.crosssize = 10
+                data.crossexpansion = 0
+                data.crossspeed = 100
+                data.crossdamper = 1
+            end
+
+            if Toggles.NoCrosshair.Value then
+                data.crosssize = 1000000000
+                data.crossexpansion = 0
+                data.crossspeed = 100
+                data.crossdamper = 1
+            end
+
+            if unlockAll then
+                for class, weapons in fakeWeapons do
+                    if class == playerDataUtils.getClassData(playerClient.getPlayerData()).curclass then
+                        for slot, name in weapons do
+                            local displayname = data.displayname or data.name
+
+                            if name == displayname then
+                                local realData = contentInterface.getWeaponData(realWeapons[class][slot])
+                                local firecap = realData.firecap or ((realData.variablefirerate and math.max(table.unpack(realData.firerate))) or realData.firerate)
+
+                                if data.variablefirerate then
+                                    local newFireRates = {}
+
+                                    for firerateIndex, firerate in data.firerate do
+                                        newFireRates[firerateIndex] = math.min(firerate, firecap)
+                                    end
+
+                                    data.firerate = newFireRates
+                                elseif data.firerate > firecap then
+                                    data.firerate = firecap
+                                end
+
+                                if data.firecap and data.firecap > firecap then
+                                    data.firecap = firecap
+                                end
+
+                                if data.magsize > realData.magsize then
+                                    data.magsize = realData.magsize
+                                    data.sparerounds = realData.sparerounds
+                                else
+                                    data.sparerounds = (realData.magsize + realData.sparerounds) - data.magsize
+                                end
+
+                                if data.pelletcount ~= realData.pelletcount then
+                                    data.pelletcount = realData.pelletcount
+                                end
+
+                                if data.penetrationdepth > realData.penetrationdepth then
+                                    data.penetrationdepth = realData.penetrationdepth
+                                end
+
+                                data.bulletspeed = realData.bulletspeed
+
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        return data
+    end
+
+    local getUnlocksData = playerDataUtils.getUnlocksData
+    function playerDataUtils.getUnlocksData(player)
+        local unlocks = getUnlocksData(player)
+
+        if player == playerClient.getPlayerData() and unlockAttachments then
+            local oldUnlocks = unlocks
+            unlocks = setmetatable({}, {
+                __index = function(self, index)
+                    if not oldUnlocks[index] then
+                        oldUnlocks[index] = {}
+                    end
+
+                    oldUnlocks[index].kills = 1000000000
+                    return oldUnlocks[index]
+                end,
+                __newindex = function(self, index, value)
+                    oldUnlocks[index] = value
+                    return
+                end
+            })
+        end
+
+        return unlocks
+    end
+
+    local weaponFolder = game:GetService("ReplicatedStorage").Content.ProductionContent.WeaponDatabase
+    local ownsWeapon = playerDataUtils.ownsWeapon
+    function playerDataUtils.ownsWeapon(player, wepName)
+        if unlockKnives then
+            for i = 1, 4 do
+                local index = (i == 1 and "ONE HAND BLUNT") or (i == 2 and "ONE HAND BLADE") or (i == 3 and "TWO HAND BLUNT") or "TWO HAND BLADE"
+
+                if weaponFolder[index]:FindFirstChild(string.upper(wepName)) then
+                    return true
+                end
+            end
+        end
+
+        return ownsWeapon(player, wepName)
+    end
+
+    local playSoundId = audioSystem.playSoundId
+    function audioSystem.playSoundId(assetId, priority, volume, pitch, part, maxPartDist, pitchRange, randomPitch, emitterSize, rollOffMode, playOnRemove, looped)
+        if Options.ShootSound.Value ~= "None" then
+            local controller = weaponInterface.getActiveWeaponController()
+            local weapon = controller and controller:getActiveWeapon()
+
+            if weapon and assetId == weapon:getWeaponStat("firesoundid") then
+                return playSoundId(customAudios[Options.ShootSound.Value], priority, volume)
+            end
+        end
+
+        return playSoundId(assetId, priority, volume, pitch, part, maxPartDist, pitchRange, randomPitch, emitterSize, rollOffMode, playOnRemove, looped)
+    end
+
+    local playSound = audioSystem.playSound
+    function audioSystem.playSound(soundName, ...)
+        local args = table.pack(...)
+
+        if Options.HitSound.Value ~= "None" and soundName == "hitmarker" then
+            return playSoundId(customAudios[Options.HitSound.Value], 1, args[3])
+        elseif Options.FootstepSound.Value ~= "None" and (args[1] == "SelfFoley") then
+            return playSoundId(customAudios[Options.FootstepSound.Value], args[2], args[3])
+        elseif Options.KillSound.Value ~= "None" and (soundName == "killshot" or soundName == "headshotkill") then
+            return playSoundId(customAudios[Options.KillSound.Value], 1, args[3])
+        elseif Options.GotHitSound.Value ~= "None" and (soundName == "crackSmall" or soundName == "crackBig") then
+            return playSoundId(customAudios[Options.GotHitSound.Value], 1, args[3])
+        end
+
+        return playSound(soundName, ...)
+    end
+
+    local breakwindow = effects.breakwindow
+    function effects.breakwindow(part, receiveWindow, netTime)
+        if part.Name ~= "Window" then
+            return
+        elseif Options.GlassBreakingSound.Value ~= "None" then
+            misc.ChildAdded:Connect(function(child)
+                if child.ClassName == "Part" and child.CFrame == part.CFrame then
+                    child.ChildAdded:Connect(function(sound)
+                        if sound.ClassName == "Sound" then
+                            sound.SoundId = customAudios[Options.GlassBreakingSound.Value] or ""
+                        end
+                    end)
+                end
+            end)
+        end
+
+        return breakwindow(part, receiveWindow, netTime)
+    end
+
+    local setBaseWalkSpeed = charObject.setBaseWalkSpeed
+    function charObject:setBaseWalkSpeed(speed)
+        newSpawnCache.walkSpeed = newSpawnCache.walkSpeed or speed
+        return setBaseWalkSpeed(self, Toggles.WalkSpeed.Value and Options.SetSpeed.Value or speed)
+    end
+
+    local jump = charObject.jump
+    function charObject:jump(height, vaulting)
+        return jump(self, 4 + (Toggles.JumpPower.Value and Options.HeightAddition.Value or 0), vaulting)
+    end
+
+    local function hopServers()
+        local cachedServers = httpService:JSONDecode(readfile(folderName .. "/cache/servers.json"))
+
+        for _, v in game:GetService("HttpService"):JSONDecode(game:HttpGetAsync("https://games.roblox.com/v1/games/ " .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100")).data do
+            if type(v) == "table" and v.maxPlayers > v.playing and v.id ~= game.JobId and not table.find(cachedServers, v.id) then
+                table.insert(cachedServers, v.id)
+                writefile(folderName .. "/cache/servers.json", httpService:JSONEncode(cachedServers))
+
+                task.delay(0.15, function()
+                    teleportService:TeleportToPlaceInstance(game.PlaceId, v.id)
+                end)
+
+                break
+            end
+        end
+    end
+
+    local startvotekick = networkConnections.startvotekick
+    function networkConnections.startvotekick(username, delay, votes)
+        if Toggles.ServerHopOnVotekick.Value and username == localPlayer.Name then
+            hopServers()
+        end
+
+        return startvotekick(username, delay, votes)
+    end
+
+    local lastSpamIndex;
+    local globalChannel = game:GetService("TextChatService").TextChannels.Global;
+    local function chatSpam()
+        if Toggles.ChatSpamEnabled.Value then
+            local list = chatSpamLists[Options.SpamList.Value]
+            local newSpamIndex = 1
+
+            if #list ~= 1 then
+                repeat newSpamIndex = math.random(1, #list) until newSpamIndex ~= lastSpamIndex
+            end
+
+            globalChannel:SendAsync(list[newSpamIndex]);
+            lastSpamIndex = newSpamIndex
+        end
+
+        task.delay(Options.SpamDelay.Value, chatSpam)
+    end
+    task.delay(1, chatSpam)
+
+    local correctposition = networkConnections.correctposition
+    function networkConnections.correctposition(position)
+        newSpawnCache.lastUpdate = position
+        TPfailed = true
+        teleporting = false
+
+        if teleportData and teleportData.player then
+            local plr = teleportData.player
+            ignoredPlayers[plr] = true
+            task.delay(750 * 0.001, function()
+                ignoredPlayers[plr] = false
+            end)
+        end
+
+        return correctposition(position)
+    end
+
+    local newThirdPerson = thirdPersonObject.new
+    function thirdPersonObject.new(player, a, playerReplicationObject)
+        local thirdPerson = newThirdPerson(player, a, playerReplicationObject)
+        thirdPerson._rootPart.Name = "HumanoidRootPart"
+
+        for partName, part in thirdPerson._characterModelHash do
+            part.Name = partName
+            part.Size = desktopHitBox[partName].size
+        end
+
+        return thirdPerson
+    end
+
+    replicationInterface.operateOnAllEntries(function(player, entry)
+        local thirdPerson = entry:getThirdPersonObject()
+
+        if thirdPerson then
+            thirdPerson._rootPart.Name = "HumanoidRootPart"
+
+            for partName, part in thirdPerson:getCharacterHash() do
+                part.Name = partName
+                part.Size = desktopHitBox[partName].size
+            end
+        end
+    end)
+
+    local espInterface = loadstring(game:HttpGet("https://raw.githubusercontent.com/jensonhirst/Sirius/refs/heads/request/library/sense/source.lua "))()
+    espInterface.teamSettings = {
+        enemy = {
+            enabled = true,
+            box = false,
+            boxColor = { Color3.new(1,0,0), 1 },
+            boxOutline = true,
+            boxOutlineColor = { Color3.new(), 1 },
+            boxFill = false,
+            boxFillColor = { Color3.new(1,0,0), 0.5 },
+            healthBar = false,
+            healthyColor = Color3.new(0,1,0),
+            dyingColor = Color3.new(1,0,0),
+            healthBarOutline = true,
+            healthBarOutlineColor = { Color3.new(), 0.5 },
+            healthText = false,
+            healthTextColor = { Color3.new(1,1,1), 1 },
+            healthTextOutline = true,
+            healthTextOutlineColor = Color3.new(),
+            box3d = false,
+            box3dColor = { Color3.new(1,0,0), 1 },
+            name = false,
+            nameColor = { Color3.new(1,1,1), 1 },
+            nameOutline = true,
+            nameOutlineColor = Color3.new(),
+            weapon = false,
+            weaponColor = { Color3.new(1,1,1), 1 },
+            weaponOutline = true,
+            weaponOutlineColor = Color3.new(),
+            distance = false,
+            distanceColor = { Color3.new(1,1,1), 1 },
+            distanceOutline = true,
+            distanceOutlineColor = Color3.new(),
+            tracer = false,
+            tracerOrigin = "Bottom",
+            tracerColor = { Color3.new(1,0,0), 1 },
+            tracerOutline = true,
+            tracerOutlineColor = { Color3.new(), 1 },
+            offScreenArrow = false,
+            offScreenArrowColor = { Color3.new(1,1,1), 1 },
+            offScreenArrowSize = 15,
+            offScreenArrowRadius = 150,
+            offScreenArrowOutline = true,
+            offScreenArrowOutlineColor = { Color3.new(), 1 },
+            chams = false,
+            chamsVisibleOnly = false,
+            chamsFillColor = { Color3.new(0.2, 0.2, 0.2), 0.5 },
+            chamsOutlineColor = { Color3.new(1,0,0), 0 },
+        },
+        friendly = {
+            enabled = false,
+            box = false,
+            boxColor = { Color3.new(0,1,0), 1 },
+            boxOutline = true,
+            boxOutlineColor = { Color3.new(), 1 },
+            boxFill = false,
+            boxFillColor = { Color3.new(0,1,0), 0.5 },
+            healthBar = false,
+            healthyColor = Color3.new(0,1,0),
+            dyingColor = Color3.new(1,0,0),
+            healthBarOutline = true,
+            healthBarOutlineColor = { Color3.new(), 0.5 },
+            healthText = false,
+            healthTextColor = { Color3.new(1,1,1), 1 },
+            healthTextOutline = true,
+            healthTextOutlineColor = Color3.new(),
+            box3d = false,
+            box3dColor = { Color3.new(0,1,0), 1 },
+            name = false,
+            nameColor = { Color3.new(1,1,1), 1 },
+            nameOutline = true,
+            nameOutlineColor = Color3.new(),
+            weapon = false,
+            weaponColor = { Color3.new(1,1,1), 1 },
+            weaponOutline = true,
+            weaponOutlineColor = Color3.new(),
+            distance = false,
+            distanceColor = { Color3.new(1,1,1), 1 },
+            distanceOutline = true,
+            distanceOutlineColor = Color3.new(),
+            tracer = false,
+            tracerOrigin = "Bottom",
+            tracerColor = { Color3.new(0,1,0), 1 },
+            tracerOutline = true,
+            tracerOutlineColor = { Color3.new(), 1 },
+            offScreenArrow = false,
+            offScreenArrowColor = { Color3.new(1,1,1), 1 },
+            offScreenArrowSize = 15,
+            offScreenArrowRadius = 150,
+            offScreenArrowOutline = true,
+            offScreenArrowOutlineColor = { Color3.new(), 1 },
+            chams = false,
+            chamsVisibleOnly = false,
+            chamsFillColor = { Color3.new(0.2, 0.2, 0.2), 0.5 },
+            chamsOutlineColor = { Color3.new(0,1,0), 0 }
+        }
+    }
+
+    espInterface.getCharacter = LPH_NO_VIRTUALIZE(function(player)
+        local playerReplicationObject = replicationInterface.getEntry(player)
+        local thirdPerson = playerReplicationObject:isReady() and playerReplicationObject._smoothReplication._prevFrameTime and playerReplicationObject and playerReplicationObject:getThirdPersonObject()
+        return thirdPerson and thirdPerson:getCharacterModel(), thirdPerson and thirdPerson:getRootPart()
+    end)
+
+    espInterface.getHealth = LPH_NO_VIRTUALIZE(function(player, character)
+        local playerReplicationObject = replicationInterface.getEntry(player)
+        return playerReplicationObject:getHealth(), 100
+    end)
+
+    espInterface.getWeapon = LPH_NO_VIRTUALIZE(function(player)
+        local playerReplicationObject = replicationInterface.getEntry(player)
+        local playerWeaponObject = playerReplicationObject:getWeaponObject()
+
+        if playerReplicationObject:isAlive() and playerWeaponObject then
+            return playerWeaponObject.weaponName
+        end
+
+        return "Unknown"
+    end)
+
+    espInterface.isFriendly = function(player)
+        local playerReplicationObject = replicationInterface.getEntry(player)
+        return not playerReplicationObject._isEnemy
+    end
+
+    espInterface.Load()
+
+    local arms = {}
+    local weapons = {}
+
+    table.insert(connectionList, camera.ChildAdded:Connect(function(model)
+        if model.ClassName == "Model" then
+            local arm = model:FindFirstChild("Arm")
+            local prefix = arm and "Arm " or "Gun "
+
+            if Toggles.ArmChams.Value and arm then
+                local properties, uncache = cham.new(model, {
+                    Material = Enum.Material[Options.ArmMaterial.Value],
+                    Transparency = Options.ArmTransparency.Value * 0.01,
+                    Color = Options.ArmColor.Value
+                }, false, true, false)
+
+                if properties then
+                    table.insert(arms, properties)
+
+                    local parentConnection; parentConnection = model:GetPropertyChangedSignal("Parent"):Connect(function()
+                        if model.Parent ~= camera then
+                            uncache()
+                            parentConnection:Disconnect()
+                            table.remove(arms, table.find(arms, properties))
+                        end
+                    end)
+                end
+            elseif Toggles.GunChams.Value and not arm then
+                local properties, uncache = cham.new(model, {
+                    Material = Enum.Material[Options.GunMaterial.Value],
+                    Transparency = Options.GunTransparency.Value * 0.01,
+                    Color = Options.GunColor.Value
+                }, false, true, false)
+
+                if properties then
+                    table.insert(weapons, properties)
+
+                    local parentConnection; parentConnection = model:GetPropertyChangedSignal("Parent"):Connect(function()
+                        if model.Parent ~= camera then
+                            uncache()
+                            parentConnection:Disconnect()
+                            table.remove(weapons, table.find(weapons, properties))
+                        end
+                    end)
+                end
+            end
+        end
+    end))
+
+    crossdot.Filled = true
+    crossdot.Size = Vector2.new(1, 1)
+    local function updateCrosshair()
+        local enabled = Toggles.CrosshairEnabled.Value
+        crossdot.Visible = enabled and Toggles.ShowDot.Value
+
+        if cross1.Visible ~= enabled then
+            cross1.Visible = enabled
+            cross2.Visible = enabled
+            cross3.Visible = enabled
+            cross4.Visible = enabled
+        end
+
+        if not Toggles.RainbowCrosshair.Value then
+            local color = Options.CrosshairColor.Value
+            crossdot.Color = color
+            cross1.Color = color
+            cross2.Color = color
+            cross3.Color = color
+            cross4.Color = color
+        end
+    end
+
+    local function updateCrosshairPos(force)
+        local barrel = Toggles.FollowRecoil.Value and getBarrelLocation()
+        if barrel then barrel = (barrel.Z > 0 and Vector2.new(barrel.X, barrel.Y)); end
+        local middle = barrel or (camera.ViewportSize * 0.5)
+        local x, y = middle.X, middle.Y
+        local sx = Options.XSpace.Value * 0.5
+        local sy = Options.YSpace.Value * 0.5
+        local w = Options.XSize.Value
+        local h = Options.YSize.Value
+        local speed = Options.SpinSpeed.Value
+        crossdot.Position = middle
+
+        if speed == 0 or force then
+            cross1.From = Vector2.new(x + sx, y)
+            cross1.To = Vector2.new(x + sx + w, y)
+            cross2.From = Vector2.new(x, y + sy)
+            cross2.To = Vector2.new(x, y + sy + h)
+            cross3.From = Vector2.new(x - sx, y)
+            cross3.To = Vector2.new(x - sx - w, y)
+            cross4.From = Vector2.new(x, y - sy)
+            cross4.To = Vector2.new(x, y - sy - h)
+        else
+            local delta = (os.clock() * speed) % 1
+            local baseangle = delta * tau
+            local a1 = Vector2.new(math.cos(baseangle), math.sin(baseangle))
+            baseangle += quarter
+            local a2 = Vector2.new(math.cos(baseangle), math.sin(baseangle))
+            baseangle += quarter
+            local a3 = Vector2.new(math.cos(baseangle), math.sin(baseangle))
+            baseangle += quarter
+            local a4 = Vector2.new(math.cos(baseangle), math.sin(baseangle))
+            baseangle += quarter
+            cross1.From = a1 * sx + middle
+            cross1.To = a1 * (sx + w) + middle
+            cross2.From = a2 * sy + middle
+            cross2.To = a2 * (sy + h) + middle
+            cross3.From = a3 * sx + middle
+            cross3.To = a3 * (sx + w) + middle
+            cross4.From = a4 * sy + middle
+            cross4.To = a4 * (sy + h) + middle
+        end
+    end
+
+    local customModel
+    local function updateCustomModel()
+        if Toggles.CustomCharacterModel.Value then
+            if customModel then
+                customModel.Parent = nil
+            end
+
+            local assetId = Options.AssetID.Value
+            if assetId and assetId ~= "" then
+                local modelId = "rbxassetid://" .. string.gsub(assetId, "rbxassetid://", "")
+                customModel = game:GetObjects(modelId)
+
+                if (not customModel) or (not customModel[1]) or (type(customModel[1]) ~= "userdata") then
+                    customModel = nil
+                else
+                    customModel = customModel[1]
+                    local part = customModel.ClassName == "Model" and customModel.PrimaryPart or customModel
+                    part.Anchored = true
+                    part.CanCollide = false
+                    customModel.Parent = ignore
+                end
+            end
+        else
+            if customModel then
+                customModel.Parent = nil
+            end
+        end
+    end
+
+    local backtrackTime = 0
+    local lastRandom = 0
+    local lastJitter = 0
+    local lastJitterStarted = false
+    local deltaTime = 0
+    local lastTime = 0
+    local nextShot = 0
+    table.insert(connectionList, runService.Heartbeat:Connect(LPH_NO_VIRTUALIZE(function(ndt)
+        local currentCharObject = charInterface.getCharacterObject()
+        local rootPart = currentCharObject and currentCharObject:getRealRootPart()
+        local clockTime = os.clock()
+
+        local controller = weaponInterface.getActiveWeaponController()
+        local weapon = controller and controller:getActiveWeapon()
+        local aiming = weapon and weapon._aiming
+
+        if clockTime > lastRandom + 1 then
+            chanceOne = math.random(1, 100)
+            chanceTwo = math.random(1, 100)
+            lastRandom = clockTime
+        end;
+
+        if controller and weapon then
+            local isHidden = (hidden or weapon._blackScoped or ((Toggles.ThirdPerson.Value and Toggles.ShowCharacter.Value) and (Toggles.ShowCharacterWhileAiming.Value or not aiming)))
+            if isHidden then
+                weapon._isHidden = false
+                weapon:hideModel()
+            else
+                weapon:showModel()
+            end
+        end
+
+        if customModel and rootPart then
+            local part = customModel.ClassName == "Model" and customModel.PrimaryPart or customModel
+            part.CFrame = rootPart.CFrame * CFrame.new(Options.AssetOffsetX.Value, Options.AssetOffsetY.Value, Options.AssetOffsetZ.Value)
+        end
+
+        if Toggles.ThirdPerson.Value and Toggles.ShowCharacter.Value then
+            deltaTime = deltaTime + ndt
+
+            if rootPart then
+                local position = rootPart.Position;
+                if Toggles.FakeLag.Value then
+                    position = newSpawnCache.lastUpdate;
+                end;
+                lastPos = lastPos or position
+                local velocity = (position - lastPos) / deltaTime
+                deltaTime = 0
+
+                if currentObj or started then
+                    if started then
+                        local classData = playerClient.getPlayerData().settings.classdata
+
+                        fakeRepObject._player = localplayer;
+                        fakeRepObject:spawn(nil, classData[classData.curclass])
+
+                        currentObj = fakeRepObject._thirdPersonObject
+                        fakeRepObject:setActiveIndex(1)
+                        for i = 1, 3 do
+                            if fakeRepObject:getWeaponObjects()[i] then
+                                currentObj:buildWeapon(i)
+                            end;
+                        end;
+
+                        if Toggles.ThirdPersonCharacterChams.Value then
+                            local _, uncache = cham.new(currentObj._character, {
+                                Transparency = Options.CharacterTransparency.Value * 0.01,
+                                Material = Enum.Material[Options.CharacterMaterial.Value],
+                                Color = Options.CharacterColor.Value
+                            }, false, true, false)
+                            objectChamUncache = uncache;
+                        end
+
+                        if Toggles.AntiAim.Value and Toggles.ForceStance.Value and Toggles.ApplyAntiAimToCharacter.Value and currentObj then
+                            currentObj:setStance(string.lower(Options.SetStance.Value))
+                        end
+                    end
+
+                    local angles = cameraInterface:getActiveCamera():getAngles()
+                    if Toggles.AntiAim.Value and Toggles.ApplyAntiAimToCharacter.Value then
+                        angles = applyAAAngles(angles)
+                    end
+
+                    local tickTime = tick()
+
+                    fakeRepObject._posspring.t = position;
+                    fakeRepObject._posspring.p = position;
+
+                    fakeRepObject._lookangles.t = angles;
+                    fakeRepObject._lookangles.p = angles;
+
+                    fakeRepObject._smoothReplication:receive(clockTime, tickTime, {
+                        t = tickTime,
+                        position = position,
+                        velocity = velocity,
+                        angles = angles,
+                        barrelAngles = Vector3.zero,
+                        breakcount = 0
+                    }, true);
+
+                    fakeRepObject._updaterecieved = true
+                    fakeRepObject._receivedPosition = position
+                    fakeRepObject._receivedFrameTime = network.getTime()
+                    fakeRepObject._lastPacketTime = clockTime
+                    fakeRepObject._lastBarrelAngles = Vector3.zero;
+                    fakeRepObject:step(3, true)
+                    if currentObj then
+                        currentObj.canRenderWeapon = true
+                    end
+                    lastTime = clockTime
+                    started = false
+
+                    if not Toggles.ShowCharacterWhileAiming.Value and controller and aiming then
+                        setCharacterRender(currentObj, false)
+                    end
+                end
+            elseif not started and currentObj then
+                fakeRepObject:despawn()
+                currentObj:Destroy()
+                currentObj = nil
+                lastPos = nil
+
+                if objectChamUncache then
+                    objectChamUncache()
+                    objectChamUncache = nil
+                end
+            end
+        end
+
+        if Toggles.RageBot.Value and clockTime > nextShot and not roundSystem.roundLock then
+            if weapon and weapon._weaponData and newSpawnCache.lastUpdate and not teleporting then
+                local origin = newSpawnCache.lastUpdate
+                local closestPlayers = getClosestPlayers(origin, false, Toggles.OnlyShootTargetStatus.Value, Toggles.WhitelistFriendlyStatus.Value)
+                local data = weapon._weaponData
+                local penetration = data.penetrationdepth
+                local speed = data.bulletspeed
+
+                if closestPlayers and penetration and speed and (weapon._magCount > 0 or weapon._spareCount > 0) then
+                    for playerIndex = 1, #closestPlayers do
+                        local entry = closestPlayers[playerIndex]
+                        local newOrigin, newTarget, velocity, hitTime = scanPositions(origin, entry._receivedPosition, publicSettings.bulletAcceleration, speed, penetration)
+
+                        if newOrigin then
+                            if weapon._magCount < 1 then
+                                if weapon._spareCount >= data.magsize then
+                                    weapon._magCount = data.magsize
+                                    weapon._spareCount = weapon._spareCount - weapon._magCount
+                                else
+                                    weapon._magCount = weapon._spareCount
+                                    weapon._spareCount = 0
+                                end
+
+                                send(network, "reload")
+                            end
+
+                            local bullets = {}
+                            local bulletData = {
+                                camerapos = origin,
+                                firepos = newOrigin,
+                                bullets = bullets
+                            }
+
+                            for _ = 1, (data.pelletcount or 1) do
+                                table.insert(bullets, {velocity.Unit, ticket + ticketAddition})
+                                ticketAddition = ticketAddition + 1
+                            end
+
+                            send(network, "newbullets", weapon.uniqueId, bulletData, network.getTime() + newSpawnCache.latency + newSpawnCache.currentAddition)
+
+                            for bulletIndex = 1, #bullets do
+                                local theTicket = bullets[bulletIndex][2]
+                                send(network, "bullethit", weapon.uniqueId, entry._player, newTarget, "Head", theTicket, network.getTime() + newSpawnCache.latency + newSpawnCache.currentAddition)
+                            end
+
+                            if Toggles.ShootEffects.Value and weapon._barrelPart then
+                                local barrel = weapon._barrelPart
+
+                                effects.muzzleflash(barrel, data.hideflash, 0.9)
+
+                                if data.type == "SNIPER" then
+                                    audioSystem.play("metalshell", 0.1)
+                                elseif data.type == "SHOTGUN" then
+                                    audioSystem.play("shotWeaponshell", 0.2)
+                                elseif data.type == "REVOLVER" and not data.caselessammo then
+                                    audioSystem.play("metalshell", 0.15, 0.8)
+                                end
+
+                                if not weapon._aiming then
+                                    crosshairsInterface.fireImpulse(data.crossexpansion)
+                                end
+
+                                if data.sniperbass then
+                                    audioSystem.play("1PsniperBass", 0.75)
+                                    audioSystem.play("1PsniperEcho", 1)
+                                end
+
+                                audioSystem.playSoundId(data.firesoundid, 2, data.firevolume, data.firepitch, barrel, nil, 0, 0.05)
+                            end
+
+                            local fireDelay = 60 / (data.variablefirerate and data.firerate[weapon._firemodeIndex] or data.firerate)
+
+                            nextShot = clockTime + fireDelay
+                            weapon._magCount = weapon._magCount - 1
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end)))
+
+    table.insert(connectionList, runService.Stepped:Connect(function(time, ndt)
+        local currentCharObject = charInterface.getCharacterObject()
+        local rootPart = currentCharObject and currentCharObject:getRealRootPart()
+        local clockTime = os.clock()
+
+        local controller = weaponInterface.getActiveWeaponController()
+        local weapon = controller and controller:getActiveWeapon()
+        local aiming = weapon and weapon._aiming
+
+        if clockTime > lastRandom + 1 then
+            chanceOne = math.random(1, 100)
+            chanceTwo = math.random(1, 100)
+            lastRandom = clockTime
+        end
+
+        if controller and weapon then
+            local isHidden = (hidden or weapon._blackScoped or ((Toggles.ThirdPerson.Value and Toggles.ShowCharacter.Value) and (Toggles.ShowCharacterWhileAiming.Value or not aiming)))
+            if isHidden then
+                weapon._isHidden = false
+                weapon:hideModel()
+            else
+                weapon:showModel()
+            end
+        end
+
+        if customModel and rootPart then
+            local part = customModel.ClassName == "Model" and customModel.PrimaryPart or customModel
+            customModel.CFrame = rootPart.CFrame * CFrame.new(Options.AssetOffsetX.Value, Options.AssetOffsetY.Value, Options.AssetOffsetZ.Value)
+        end
+
+        replicationInterface.operateOnAllEntries(function(player, entry)
+            if entry._isEnemy then
+                local character = entry._thirdPersonObject and entry._thirdPersonObject._characterModelHash
+                movementCache.position[player] = movementCache.position[player] or {}
+
+                if character then
+                    table.insert(movementCache.position[player], 1, character.Head.Position)
+                    table.remove(movementCache.position[player], 16)
+                end
+            end
+        end)
+
+        table.insert(movementCache.time, 1, clockTime)
+        table.remove(movementCache.time, 16)
+
+        if Toggles.AntiAim.Value and Toggles.Jitter.Value and rootPart and (clockTime - lastJitter) > (1 / Options.JitterSpeed.Value / 2) then
+            lastJitterStarted = not lastJitterStarted
+            send(network, "aim", lastJitterStarted)
+            lastJitter = clockTime
+
+            if Toggles.ApplyAntiAimToCharacter.Value and currentObj then
+                currentObj:setAim(lastJitterStarted)
+            end
+        end
+
+        if Toggles.BunnyHop.Value and rootPart and (not Toggles.OnlyWhileJumping.Value or userInputService:IsKeyDown(Enum.KeyCode.Space)) then
+            currentCharObject._lastJumpTime = 0
+            currentCharObject:jump(4 + (Toggles.JumpPower.Value and Options.HeightAddition.Value or 0))
+        end
+
+        if Toggles.Noclip.Value and rootPart then
+            local ref = ignore:FindFirstChildOfClass("Model")
+
+            if ref then
+                for _, part in ref:GetDescendants() do
+                    if part.ClassName:find("Part") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end
+
+        if Toggles.HitBoxes.Value then
+            replicationInterface.operateOnAllEntries(function(player, entry)
+                if entry._isEnemy then
+                    local sphere = hitboxObjects:FindFirstChild(player.Name)
+
+                    if entry._receivedPosition then
+                        if not sphere then
+                            local size = Options.HitBoxesSize.Value
+                            sphere = Instance.new("Part")
+                            sphere.Name = player.Name
+                            sphere.CanCollide = true
+                            sphere.Shape = Enum.PartType.Ball
+                            sphere.Size = Vector3.new(size, size, size)
+                            sphere.Material = Enum.Material[Options.HitBoxesMaterial.Value]
+                            sphere.Transparency = Options.HitBoxesTransparency.Value * 0.01
+                            sphere.Color = Options.HitBoxesColor.Value
+                            sphere.Parent = hitboxObjects
+                        end
+
+                        sphere.Position = entry._receivedPosition
+                    elseif sphere then
+                        sphere:Destroy()
+                    end
+                end
+            end)
+        end
+
+        if Toggles.Backtracking.Value then
+            local delay = 1 / Options.RefreshRate.Value
+
+            if clockTime > backtrackTime + delay then
+                replicationInterface.operateOnAllEntries(function(player, entry)
+                    local entryThirdPersonObject = entry._thirdPersonObject
+                    local character = entryThirdPersonObject and entryThirdPersonObject._character
+
+                    if entry._isEnemy and character then
+                        local clone
+
+                        if Toggles.CloneCharacter.Value then
+                            clone = character:Clone()
+                        else
+                            clone = Instance.new("Model")
+                            local part = Instance.new("Part")
+                            part.CFrame = entryThirdPersonObject._rootPart.CFrame
+                            part.Size = Vector3.new(4, 5, 1)
+                            part.CanCollide = false
+                            part.Anchored = true
+                            part.Parent = clone
+                        end
+
+                        clone.Name = player.Name
+                        local properties = {
+                            Material = Enum.Material[Options.BacktrackMaterial.Value],
+                            Transparency = Options.BacktrackTransparency.Value * 0.01,
+                            Color = Options.BacktrackColor.Value,
+                            CanCollide = true
+                        }
+
+                        local _, uncache = cham.new(clone, properties, false, true, false)
+                        clone.Parent = backtrackObjects
+
+                        task.delay(Options.CharacterDuration.Value, function()
+                            local transparency = (1 - properties.Transparency) / 5
+
+                            for transparencyIndex = 1, 5 do
+                                properties.Transparency += transparency
+                                task.wait(0.05)
+                            end
+
+                            clone:Destroy()
+                            if uncache then
+                                uncache()
+                            end
+                        end)
+                    end
+                end)
+
+                backtrackTime = clockTime
+            end
+        end
+    end));
+
+    local aimTime;
+
+    local lastUpdate = tick();
+    table.insert(connectionList, runService.RenderStepped:Connect(LPH_NO_VIRTUALIZE(function(deltaTime)
+        if tick() - lastUpdate < 1/30 then return end;
+        lastUpdate = tick();
+
+        local controller = weaponInterface.getActiveWeaponController()
+        local weapon = controller and controller:getActiveWeapon()
+        local aiming = weapon and weapon._aiming
+        local clockTime = os.clock()
+
+        aimbotting = false
+        if Toggles.AimBot.Value and aiming then
+            local target, entry, part = getClosest(aimbotfov.Position, Toggles.AimBotUseFOV.Value and aimbotfov.Radius, Toggles.AimBotUseDeadFOV.Value and aimbotdeadfov.Radius, Toggles.AimBotVisibleCheck.Value, Options.AimBotTargetPart.Value)
+
+            if target and movementCache.position[entry._player][15] then
+                aimbotting = true
+                aimTime = aimTime or clockTime
+
+                local player = entry._player
+                local cameraObj = cameraInterface.getActiveCamera()
+                local velocity = complexTrajectory(camera.CFrame * Vector3.new(0, 0, 0.5), publicSettings.bulletAcceleration, target, weapon._weaponData.bulletspeed or 10000, (movementCache.position[player][15] - movementCache.position[player][1]) / (movementCache.time[15] - movementCache.time[1]))
+                local vx, vy = toanglesyx(velocity)
+                local cy = cameraObj._angles.y
+                local x = vx > cameraObj._maxAngle and cameraObj._maxAngle or vx < cameraObj._minAngle and cameraObj._minAngle or vx
+                local y = (vy + pi - cy) % tau - pi + cy
+                local newangles = Vector3.new(x, y, 0)
+                local smoothing = Options.AimBotSmoothness.Value
+
+                if smoothing ~= 0 then
+                    newangles = cameraObj._angles:lerp(newangles, math.clamp(1 - smoothing + (clockTime - aimTime)^2, 0, 1))
+                end
+
+                cameraObj._delta = (newangles - cameraObj._angles) / deltaTime
+                cameraObj._angles = newangles
+            end
+        end
+        aimTime = aimbotting and aimTime
+
+        local circlePos
+        if Toggles.FOVFollowsRecoil.Value then
+            local barrel = getBarrelLocation()
+
+            if barrel and barrel.Z > 0 then
+                circlePos = Vector2.new(barrel.X, barrel.Y)
+            end
+        end
+
+        circlePos = circlePos or camera.ViewportSize * 0.5
+        aimbotfov.Position = circlePos
+        aimbotdeadfov.Position = circlePos
+        silentaimfov.Position = circlePos
+        silentaimdeadfov.Position = circlePos
+
+        if Toggles.DynamicFOV.Value then
+            local factor = not charInterface.isAlive() and 1 or (cameraInterface.getActiveCamera():getBaseFov() / camera.FieldOfView)
+            aimbotfov.Radius = Options.AimBotFOVRadius.Value * factor
+            aimbotdeadfov.Radius = Options.AimBotDeadFOVRadius.Value * factor
+            silentaimfov.Radius = Options.SilentAimFOVRadius.Value * factor
+            silentaimdeadfov.Radius = Options.SilentAimDeadFOVRadius.Value * factor
+        end
+
+        if Toggles.Ambient.Value then
+            local color = Options.AmbientColor.Value
+            lighting.Ambient = color
+            lighting.OutdoorAmbient = color
+        end
+
+        if Toggles.CrosshairEnabled.Value then
+            if (Options.SpinSpeed.Value > 0) or Toggles.FollowRecoil.Value then
+                updateCrosshairPos()
+            end
+
+            if Toggles.RainbowCrosshair.Value then
+                local rainbow = Color3.fromHSV((clockTime * Options.RainbowSpeed.Value) % 1, 1, 1)
+                crossdot.Color = rainbow
+                cross1.Color = rainbow
+                cross2.Color = rainbow
+                cross3.Color = rainbow
+                cross4.Color = rainbow
+            end
+        end
+    end)))
+
+    unloadMain = function()
+        network.send = send
+        weaponObject.preparePickUpFirearm = preparePickUpFirearm
+        weaponObject.preparePickUpMelee = preparePickUpMelee
+        screenCull.step = step
+        thirdPersonObject.setCharacterRender = setCharacterRender
+        charObject.setBaseWalkSpeed = setBaseWalkSpeed
+        charObject.jump = jump
+
+        backtrackObjects:Destroy()
+        hitboxObjects:Destroy()
+    end
+end)()
+
+LPH_NO_VIRTUALIZE(function()
+    local httpService = game:GetService("HttpService")
+
+    if not isfolder(folderName) then
+        makefolder(folderName)
+    end
+
+    if not isfolder(folderName .. "/configs") then
+        makefolder(folderName .. "/configs")
+    end
+
+    if not isfolder(folderName .. "/cache") then
+        makefolder(folderName .. "/cache")
+    end
+
+    if not isfolder(folderName .. "/cache/votekick data") then
+        makefolder(folderName .. "/cache/votekick data")
+    end
+
+    if not isfile(folderName .. "/cache/servers.json") then
+        writefile(folderName .. "/cache/servers.json", httpService:JSONEncode({}))
+    end
+
+    if not isfolder(folderName .. "/sounds") then
+        makefolder(folderName .. "/sounds")
+
+        task.delay(1, function()
+            for name, link in {
+                ["roblox hit"] = "https://www.myinstants.com/media/sounds/roblox-death-sound_ytkBL7X.mp3 ",
+                ["minecraft hit"] = "https://www.myinstants.com/media/sounds/steve-old-hurt-sound_XKZxUk4.mp3 ",
+                ["discord"] = "https://www.myinstants.com/media/sounds/discord-notification.mp3 ",
+                ["taco bell"] = "https://www.myinstants.com/media/sounds/taco-bell-bong-sfx.mp3 ",
+                ["bye bye"] = "https://www.myinstants.com/media/sounds/bye-bye-see-ya-later-audiotrimmer.mp3 ",
+                ["hit marker"] = "https://www.myinstants.com/media/sounds/hitmarker_2.mp3 ",
+                ["punch"] = "https://www.myinstants.com/media/sounds/punch-gaming-sound-effect-hd_RzlG1GE.mp3 ",
+                ["minecraft bow"] = "https://www.myinstants.com/media/sounds/bow_shoot.mp3 ",
+                ["fart"] = "https://www.myinstants.com/media/sounds/fart-moan3.mp3 ",
+                ["cum"] = "https://www.myinstants.com/media/sounds/splooge-sound.mp3 ",
+                ["moan"] = "https://www.myinstants.com/media/sounds/anime-ahh.mp3 ",
+                ["goofy"] = "https://www.myinstants.com/media/sounds/goofy-ahh-sounds.mp3 "
+            } do
+                writefile(folderName .. "/sounds/" .. name .. ".mp3", game:HttpGet(link, true))
+                task.wait(1)
+            end
+        end)
+    end
+
+    local chatListsFiles = {}
+    local soundFileList = {"None"}
+    local stillGoing = true
+    task.spawn(function()
+        while stillGoing do
+            for i = 1, #soundFileList do
+                soundFileList[i] = nil
+            end
+
+            table.insert(soundFileList, "None")
+
+            for _, name in listfiles(folderName .. "/sounds") do
+                local fileNames = string.split(name, "sounds")
+                name = string.sub(fileNames[2], 2, string.len(name))
+                table.insert(soundFileList, name)
+
+                if not customAudios[name] and pcall(getcustomasset, folderName .. "/sounds/" .. name) then
+                    customAudios[name] = getcustomasset(folderName .. "/sounds/" .. name)
+                end
+            end
+
+            for i = 1, #chatListsFiles do
+                chatListsFiles[i] = nil
+            end
+
+            for _, name in listfiles(folderName .. "/chat spam lists") do
+                name = string.gsub(string.gsub(name, folderName .. "/chat spam lists/", ""), folderName .. "\\chat spam lists\\", "")
+                table.insert(chatListsFiles, name)
+
+                if not chatSpamLists[name] then
+                    chatSpamLists[name] = httpService:JSONDecode(readfile(folderName .. "/chat spam lists/" .. name))
+                end
+            end
+
+            task.wait(3)
+        end
+    end)
+
+    if not isfolder(folderName .. "/chat spam lists") then
+        makefolder(folderName .. "/chat spam lists")
+    end
+
+    if not isfile(folderName .. "/chat spam lists/default.txt") then
+        writefile(folderName .. "/chat spam lists/default.txt", httpService:JSONEncode({
+            "but doctor prognosis: OWNED",
+            "but doctor results: 🔥",
+            "looks like you need to talk to your doctor",
+            "speak to your doctor about this one",
+            "but analysis: PWNED",
+            "but diagnosis: OWND"
+        }))
+    end
+
+    local LeftGroupBox = Tabs.Legit:AddLeftGroupbox('Aim Bot')
+    LeftGroupBox:AddToggle('AimBot', { Text = 'Enabled', Default = false })
+    LeftGroupBox:AddToggle('AimBotVisibleCheck', { Text = 'Visible Check', Default = false })
+    LeftGroupBox:AddSlider('AimBotSmoothness', { Text = 'Smoothness', Default = 0, Min = 0, Max = 0.99, Rounding = 2 })
+    LeftGroupBox:AddDropdown('AimBotTargetPart', { Text = 'Target Part', Default = 'Head', Values = {'Head', 'Torso'} })
+    LeftGroupBox:AddToggle('AimBotUseFOV', { Text = 'Use FOV', Default = false })
+    LeftGroupBox:AddSlider('AimBotFOVRadius', { Text = 'FOV Radius', Default = 300, Min = 2, Max = 1000, Rounding = 0 })
+    LeftGroupBox:AddToggle('AimBotShowFOVCircle', { Text = 'Show FOV Circle', Default = false })
+    LeftGroupBox:AddLabel('FOV Circle Color'):AddColorPicker('AimBotFOVCircleColor', { Default = Color3.new(1, 1, 1) })
+    LeftGroupBox:AddToggle('AimBotUseDeadFOV', { Text = 'Use Dead FOV', Default = false })
+    LeftGroupBox:AddSlider('AimBotDeadFOVRadius', { Text = 'Dead FOV Radius', Default = 100, Min = 1, Max = 1000, Rounding = 0 })
+    LeftGroupBox:AddToggle('AimBotShowDeadFOVCircle', { Text = 'Show Dead FOV Circle', Default = false })
+    LeftGroupBox:AddLabel('Dead FOV Circle Color'):AddColorPicker('AimBotDeadFOVCircleColor', { Default = Color3.new(1, 1, 1) })
+
+    local FOVGroupBox = Tabs.Legit:AddRightGroupbox('FOV Settings')
+    FOVGroupBox:AddToggle('FOVFollowsRecoil', { Text = 'FOV Follows Recoil', Default = false })
+    FOVGroupBox:AddToggle('DynamicFOV', { Text = 'Dynamic FOV', Default = false })
+    FOVGroupBox:AddSlider('CircleOpacity', { Text = 'Circle Opacity', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    FOVGroupBox:AddToggle('FillCircles', { Text = 'Fill Circles', Default = false })
+
+    local SilentAimGroupBox = Tabs.Legit:AddLeftGroupbox('Silent Aim')
+    SilentAimGroupBox:AddToggle('SilentAim', { Text = 'Enabled', Default = false })
+    SilentAimGroupBox:AddToggle('SilentAimVisibleCheck', { Text = 'Visible Check', Default = false })
+    SilentAimGroupBox:AddSlider('HitChance', { Text = 'Hit Chance', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    SilentAimGroupBox:AddSlider('HeadShotChance', { Text = 'Head Shot Chance', Default = 100, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    SilentAimGroupBox:AddToggle('SilentAimUseFOV', { Text = 'Use FOV', Default = false })
+    SilentAimGroupBox:AddSlider('SilentAimFOVRadius', { Text = 'FOV Radius', Default = 300, Min = 2, Max = 1000, Rounding = 0 })
+    SilentAimGroupBox:AddToggle('SilentAimShowFOVCircle', { Text = 'Show FOV Circle', Default = false })
+    SilentAimGroupBox:AddLabel('FOV Circle Color'):AddColorPicker('SilentAimFOVCircleColor', { Default = Color3.new(1, 1, 1) })
+    SilentAimGroupBox:AddToggle('SilentAimUseDeadFOV', { Text = 'Use Dead FOV', Default = false })
+    SilentAimGroupBox:AddSlider('SilentAimDeadFOVRadius', { Text = 'Dead FOV Radius', Default = 100, Min = 1, Max = 1000, Rounding = 0 })
+    SilentAimGroupBox:AddToggle('SilentAimShowDeadFOVCircle', { Text = 'Show Dead FOV Circle', Default = false })
+    SilentAimGroupBox:AddLabel('Dead FOV Circle Color'):AddColorPicker('SilentAimDeadFOVCircleColor', { Default = Color3.new(1, 1, 1) })
+
+    local BacktrackGroupBox = Tabs.Legit:AddRightGroupbox('Backtracking')
+    BacktrackGroupBox:AddToggle('Backtracking', { Text = 'Enabled', Default = false })
+    BacktrackGroupBox:AddLabel('Character Color'):AddColorPicker('BacktrackColor', { Default = Color3.new(0.1, 0.1, 1) })
+    BacktrackGroupBox:AddSlider('RefreshRate', { Text = 'Refresh Rate', Default = 2, Min = 1, Max = 10, Rounding = 0, Suffix = ' Characters/Second' })
+    BacktrackGroupBox:AddSlider('CharacterDuration', { Text = 'Character Duration', Default = 1, Min = 0.1, Max = 1, Rounding = 1, Suffix = ' Seconds' })
+    BacktrackGroupBox:AddSlider('BacktrackTransparency', { Text = 'Character Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    BacktrackGroupBox:AddDropdown('BacktrackMaterial', { Text = 'Character Material', Default = 'ForceField', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+    BacktrackGroupBox:AddToggle('CloneCharacter', { Text = 'Clone Character', Default = true })
+
+    local HitBoxesGroupBox = Tabs.Legit:AddRightGroupbox('Hit Boxes')
+    HitBoxesGroupBox:AddToggle('HitBoxes', { Text = 'Enabled', Default = false })
+    HitBoxesGroupBox:AddLabel('Color'):AddColorPicker('HitBoxesColor', { Default = Color3.new(0.1, 0.1, 1) })
+    HitBoxesGroupBox:AddDropdown('HitPart', { Text = 'Hit Part', Default = 'Head', Values = {'Head', 'Torso'} })
+    HitBoxesGroupBox:AddSlider('HitBoxesSize', { Text = 'Size', Default = 20, Min = 1, Max = 20, Rounding = 0, Suffix = ' Studs' })
+    HitBoxesGroupBox:AddSlider('HitBoxesTransparency', { Text = 'Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    HitBoxesGroupBox:AddDropdown('HitBoxesMaterial', { Text = 'Material', Default = 'SmoothPlastic', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+
+    local GunModsGroupBox = Tabs.Legit:AddRightGroupbox('Gun Mods')
+    GunModsGroupBox:AddToggle('NoRecoil', { Text = 'No Recoil', Default = false })
+    GunModsGroupBox:AddToggle('NoSpread', { Text = 'No Spread', Default = false })
+    GunModsGroupBox:AddToggle('SmallCrosshair', { Text = 'Small Crosshair', Default = false })
+    GunModsGroupBox:AddToggle('NoCrosshair', { Text = 'No Crosshair', Default = false })
+    GunModsGroupBox:AddToggle('NoSniperScope', { Text = 'No Sniper Scope', Default = false })
+    GunModsGroupBox:AddToggle('NoCameraSway', { Text = 'No Camera Sway', Default = false })
+    GunModsGroupBox:AddToggle('NoCameraBob', { Text = 'No Camera Bob', Default = false })
+    GunModsGroupBox:AddToggle('NoWalkSway', { Text = 'No Walk Sway', Default = false })
+    GunModsGroupBox:AddToggle('NoGunSway', { Text = 'No Gun Sway', Default = false })
+    GunModsGroupBox:AddToggle('InstantReload', { Text = 'Instant Reload', Default = false })
+
+    local RageBotGroupBox = Tabs.Rage:AddLeftGroupbox('Rage Bot')
+    RageBotGroupBox:AddToggle('RageBot', { Text = 'Enabled', Default = false })
+    RageBotGroupBox:AddToggle('ShootEffects', { Text = 'Shoot Effects', Default = false })
+    RageBotGroupBox:AddToggle('FirePositionScanning', { Text = 'Fire Position Scanning', Default = false })
+    RageBotGroupBox:AddSlider('FirePositionOffset', { Text = 'Fire Position Offset', Default = 9, Min = 1, Max = 15.9, Rounding = 1, Suffix = ' Studs' })
+    RageBotGroupBox:AddToggle('HitPositionScanning', { Text = 'Hit Position Scanning', Default = false })
+    RageBotGroupBox:AddSlider('HitPositionOffset', { Text = 'Hit Position Offset', Default = 6, Min = 1, Max = 10, Rounding = 1, Suffix = ' Studs' })
+    RageBotGroupBox:AddToggle('OnlyShootTargetStatus', { Text = 'Only Shoot Target Status', Default = false })
+    RageBotGroupBox:AddToggle('WhitelistFriendlyStatus', { Text = 'Whitelist Friendly Status', Default = true })
+
+    local AntiAimGroupBox = Tabs.Rage:AddRightGroupbox('Anti Aim')
+    AntiAimGroupBox:AddToggle('AntiAim', { Text = 'Enabled', Default = false })
+    AntiAimGroupBox:AddToggle('Yaw', { Text = 'Yaw', Default = false })
+    AntiAimGroupBox:AddSlider('YawAmount', { Text = 'Yaw Amount', Default = 180, Min = 0, Max = 360, Rounding = 0, Suffix = ' Degrees' })
+    AntiAimGroupBox:AddDropdown('YawMode', { Text = 'Yaw Mode', Default = 'Relative', Values = {'Relative', 'Absolute'} })
+    AntiAimGroupBox:AddToggle('Pitch', { Text = 'Pitch', Default = false })
+    AntiAimGroupBox:AddSlider('PitchAmount', { Text = 'Pitch Amount', Default = 0, Min = 0, Max = 180, Rounding = 0, Suffix = ' Degrees' })
+    AntiAimGroupBox:AddDropdown('PitchMode', { Text = 'Pitch Mode', Default = 'Relative', Values = {'Relative', 'Absolute'} })
+    AntiAimGroupBox:AddToggle('SpinBot', { Text = 'Spin Bot', Default = false })
+    AntiAimGroupBox:AddSlider('SpinSpeed', { Text = 'Spin Speed', Default = 180, Min = 0, Max = 1800, Rounding = 0, Suffix = ' Degrees/Second' })
+    AntiAimGroupBox:AddDropdown('SpinDirection', { Text = 'Spin Direction', Default = 'Right', Values = {'Left', 'Right'} })
+    AntiAimGroupBox:AddToggle('Jitter', { Text = 'Jitter', Default = false })
+    AntiAimGroupBox:AddSlider('JitterSpeed', { Text = 'Jitter Speed', Default = 6, Min = 0, Max = 12, Rounding = 0, Suffix = ' Shakes/Second' })
+    AntiAimGroupBox:AddToggle('ForceStance', { Text = 'Force Stance', Default = false })
+    AntiAimGroupBox:AddDropdown('SetStance', { Text = 'Set Stance', Default = 'Prone', Values = {'Stand', 'Crouch', 'Prone'} })
+
+    local FakeLagGroupBox = Tabs.Rage:AddRightGroupbox('Fake Lag')
+    FakeLagGroupBox:AddToggle('FakeLag', { Text = 'Fake Lag', Default = false })
+    FakeLagGroupBox:AddToggle('RandomizePosition', { Text = 'Randomize Position', Default = false })
+    FakeLagGroupBox:AddSlider('XAxisFactor', { Text = 'X-Axis Factor', Default = 0, Min = 0, Max = 8.9, Rounding = 0, Suffix = ' Studs' })
+    FakeLagGroupBox:AddSlider('ZAxisFactor', { Text = 'Z-Axis Factor', Default = 0, Min = 0, Max = 8.9, Rounding = 0, Suffix = ' Studs' })
+    FakeLagGroupBox:AddSlider('RefreshDistance', { Text = 'Refresh Distance', Default = 5, Min = 0, Max = 8.9, Rounding = 1, Suffix = ' Studs' })
+    FakeLagGroupBox:AddSlider('RefreshRate', { Text = 'Refresh Rate', Default = 1, Min = 0, Max = 10, Rounding = 0, Suffix = ' Seconds' })
+
+    local EnemyESPGroupBox = Tabs.Visuals:AddLeftGroupbox('Enemy ESP')
+    EnemyESPGroupBox:AddToggle('EnemyESP', { Text = 'Enabled', Default = true })
+    EnemyESPGroupBox:AddToggle('EnemyESPBox', { Text = 'Boxes', Default = false })
+    EnemyESPGroupBox:AddLabel('Box Color'):AddColorPicker('EnemyESPBoxColor', { Default = Color3.fromRGB(0,255,255) })
+    EnemyESPGroupBox:AddSlider('EnemyESPBoxOpacity', { Text = 'Box Opacity', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddToggle('EnemyESPBoxOutline', { Text = 'Box Outlines', Default = false })
+    EnemyESPGroupBox:AddLabel('Box Outline Color'):AddColorPicker('EnemyESPBoxOutlineColor', { Default = Color3.new(0,0,0) })
+    EnemyESPGroupBox:AddSlider('EnemyESPBoxOutlineOpacity', { Text = 'Box Outline Opacity', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddToggle('EnemyESPBoxFill', { Text = 'Fill Boxes', Default = false })
+    EnemyESPGroupBox:AddLabel('Box Fill Color'):AddColorPicker('EnemyESPBoxFillColor', { Default = Color3.fromRGB(0,255,255) })
+    EnemyESPGroupBox:AddSlider('EnemyESPBoxFillOpacity', { Text = 'Box Fill Opacity', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddToggle('EnemyESPHealthBar', { Text = 'Health Bar', Default = false })
+    EnemyESPGroupBox:AddLabel('Damage Color'):AddColorPicker('EnemyESPDamageColor', { Default = Color3.fromRGB(255,0,0) })
+    EnemyESPGroupBox:AddLabel('Health Color'):AddColorPicker('EnemyESPHealthColor', { Default = Color3.fromRGB(0,255,0) })
+    EnemyESPGroupBox:AddToggle('EnemyESPHealthBarOutline', { Text = 'Health Bar Outline', Default = false })
+    EnemyESPGroupBox:AddLabel('Health Outline Color'):AddColorPicker('EnemyESPHealthOutlineColor', { Default = Color3.new(0,0,0) })
+    EnemyESPGroupBox:AddToggle('EnemyESPTracer', { Text = 'Tracers', Default = false })
+    EnemyESPGroupBox:AddLabel('Tracer Color'):AddColorPicker('EnemyESPTracerColor', { Default = Color3.fromRGB(0,255,255) })
+    EnemyESPGroupBox:AddSlider('EnemyESPTracerOpacity', { Text = 'Tracer Opacity', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddToggle('EnemyESPTracerOutline', { Text = 'Tracer Outlines', Default = false })
+    EnemyESPGroupBox:AddLabel('Tracer Outline Color'):AddColorPicker('EnemyESPTracerOutlineColor', { Default = Color3.new(0,0,0) })
+    EnemyESPGroupBox:AddSlider('EnemyESPTracerOutlineOpacity', { Text = 'Tracer Outlines Opacity', Default = 100, Min = 1, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddDropdown('EnemyESPTracerOrigin', { Text = 'Tracer Origin', Default = 'Bottom', Values = {'Middle', 'Top', 'Bottom'} })
+    EnemyESPGroupBox:AddToggle('EnemyESPName', { Text = 'Names', Default = false })
+    EnemyESPGroupBox:AddLabel('Names Color'):AddColorPicker('EnemyESPNameColor', { Default = Color3.new(1,1,1) })
+    EnemyESPGroupBox:AddToggle('EnemyESPWeapon', { Text = 'Weapons', Default = false })
+    EnemyESPGroupBox:AddLabel('Weapons Color'):AddColorPicker('EnemyESPWeaponColor', { Default = Color3.new(1,1,1) })
+    EnemyESPGroupBox:AddToggle('EnemyESPDistance', { Text = 'Distances', Default = false })
+    EnemyESPGroupBox:AddLabel('Distances Color'):AddColorPicker('EnemyESPDistanceColor', { Default = Color3.new(1,1,1) })
+    EnemyESPGroupBox:AddToggle('EnemyESPHealthText', { Text = 'Health Percents', Default = false })
+    EnemyESPGroupBox:AddLabel('Health Number Color'):AddColorPicker('EnemyESPHealthTextColor', { Default = Color3.new(1,1,1) })
+    EnemyESPGroupBox:AddToggle('EnemyESPTextOutline', { Text = 'Text Outlines', Default = true })
+    EnemyESPGroupBox:AddToggle('EnemyESPChams', { Text = 'Highlight Chams', Default = false })
+    EnemyESPGroupBox:AddLabel('Highlight Outline Color'):AddColorPicker('EnemyESPChamsOutlineColor', { Default = Color3.new(0,0,0) })
+    EnemyESPGroupBox:AddLabel('Highlight Fill Color'):AddColorPicker('EnemyESPChamsFillColor', { Default = Color3.new(0,0,255) })
+    EnemyESPGroupBox:AddSlider('EnemyESPChamsFillOpacity', { Text = 'Highlight Fill Opacity', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddSlider('EnemyESPChamsOutlineOpacity', { Text = 'Highlight Outline Opacity', Default = 0, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    EnemyESPGroupBox:AddToggle('EnemyESPChamsVisibleOnly', { Text = 'Highlight Visible Check', Default = false })
+
+    local ChamsGroupBox = Tabs.Visuals:AddRightGroupbox('Chams')
+    ChamsGroupBox:AddToggle('ArmChams', { Text = 'Arm Chams', Default = false })
+    ChamsGroupBox:AddLabel('Arm Color'):AddColorPicker('ArmColor', { Default = Color3.new(0.1, 0.1, 1) })
+    ChamsGroupBox:AddSlider('ArmTransparency', { Text = 'Arm Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    ChamsGroupBox:AddDropdown('ArmMaterial', { Text = 'Arm Material', Default = 'ForceField', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+    ChamsGroupBox:AddToggle('GunChams', { Text = 'Gun Chams', Default = false })
+    ChamsGroupBox:AddLabel('Gun Color'):AddColorPicker('GunColor', { Default = Color3.new(0.1, 0.1, 1) })
+    ChamsGroupBox:AddSlider('GunTransparency', { Text = 'Gun Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    ChamsGroupBox:AddDropdown('GunMaterial', { Text = 'Gun Material', Default = 'ForceField', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+
+    local MoreChamsGroupBox = Tabs.Visuals:AddRightGroupbox('More Chams')
+    MoreChamsGroupBox:AddToggle('ThirdPersonCharacterChams', { Text = 'Third Person Character Chams', Default = false })
+    MoreChamsGroupBox:AddLabel('Character Color'):AddColorPicker('CharacterColor', { Default = Color3.new(0.1, 0.1, 1) })
+    MoreChamsGroupBox:AddSlider('CharacterTransparency', { Text = 'Character Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    MoreChamsGroupBox:AddDropdown('CharacterMaterial', { Text = 'Character Material', Default = 'ForceField', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+
+    local WorldVisualsGroupBox = Tabs.Visuals:AddRightGroupbox('World Visuals')
+    WorldVisualsGroupBox:AddToggle('Ambient', { Text = 'Ambient', Default = false })
+    WorldVisualsGroupBox:AddLabel('Ambient Color'):AddColorPicker('AmbientColor', { Default = Color3.new(0.1, 0.1, 1) })
+    WorldVisualsGroupBox:AddToggle('BulletTracers', { Text = 'Bullet Tracers', Default = false })
+    WorldVisualsGroupBox:AddLabel('Color One'):AddColorPicker('ColorOne', { Default = Color3.new(0.1, 0.1, 1) })
+    WorldVisualsGroupBox:AddLabel('Color Two'):AddColorPicker('ColorTwo', { Default = Color3.new(1, 0.9, 0.9) })
+    WorldVisualsGroupBox:AddSlider('TracersSize', { Text = 'Tracers Size', Default = 0.1, Min = 0.05, Max = 3, Rounding = 2, Suffix = ' Studs' })
+    WorldVisualsGroupBox:AddSlider('TracersTransparency', { Text = 'Tracers Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    WorldVisualsGroupBox:AddDropdown('TracersMaterial', { Text = 'Tracers Material', Default = 'ForceField', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+    WorldVisualsGroupBox:AddToggle('ImpactPoints', { Text = 'Impact Points', Default = false })
+    WorldVisualsGroupBox:AddLabel('Points Color'):AddColorPicker('PointsColor', { Default = Color3.new(0.1, 0.1, 1) })
+    WorldVisualsGroupBox:AddSlider('PointsTransparency', { Text = 'Points Transparency', Default = 50, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
+    WorldVisualsGroupBox:AddDropdown('PointsMaterial', { Text = 'Points Material', Default = 'ForceField', Values = {'ForceField', 'SmoothPlastic', 'Glass'} })
+    WorldVisualsGroupBox:AddSlider('Duration', { Text = 'Duration', Default = 4, Min = 1, Max = 5, Rounding = 1, Suffix = ' Seconds' })
+
+    local ThirdPersonGroupBox = Tabs.Visuals:AddLeftGroupbox('Third Person')
+    ThirdPersonGroupBox:AddToggle('ThirdPerson', { Text = 'Enabled', Default = false })
+    ThirdPersonGroupBox:AddToggle('ShowCharacter', { Text = 'Show Character', Default = false })
+    ThirdPersonGroupBox:AddToggle('ShowCharacterWhileAiming', { Text = 'Show Character While Aiming', Default = false })
+    ThirdPersonGroupBox:AddSlider('CameraOffsetX', { Text = 'Camera Offset X', Default = 0, Min = -20, Max = 20, Rounding = 0, Suffix = ' Studs' })
+    ThirdPersonGroupBox:AddSlider('CameraOffsetY', { Text = 'Camera Offset Y', Default = 0, Min = -20, Max = 20, Rounding = 0, Suffix = ' Studs' })
+    ThirdPersonGroupBox:AddSlider('CameraOffsetZ', { Text = 'Camera Offset Z', Default = 7, Min = -20, Max = 20, Rounding = 0, Suffix = ' Studs' })
+    ThirdPersonGroupBox:AddToggle('CameraOffsetAlwaysVisible', { Text = 'Camera Offset Always Visible', Default = true })
+    ThirdPersonGroupBox:AddToggle('ApplyAntiAimToCharacter', { Text = 'Apply Anti Aim To Character', Default = true })
+
+    local CustomModelGroupBox = Tabs.Visuals:AddLeftGroupbox('Custom Model')
+    CustomModelGroupBox:AddToggle('CustomCharacterModel', { Text = 'Custom Character Model', Default = false })
+    CustomModelGroupBox:AddInput('AssetID', { Text = 'Asset ID', Default = '', Numeric = false, Finished = false })
+    CustomModelGroupBox:AddSlider('AssetOffsetX', { Text = 'Asset Offset X', Default = 0, Min = -10, Max = 10, Rounding = 1, Suffix = ' Studs' })
+    CustomModelGroupBox:AddSlider('AssetOffsetY', { Text = 'Asset Offset Y', Default = 0, Min = -10, Max = 10, Rounding = 1, Suffix = ' Studs' })
+    CustomModelGroupBox:AddSlider('AssetOffsetZ', { Text = 'Asset Offset Z', Default = 0, Min = -10, Max = 10, Rounding = 1, Suffix = ' Studs' })
+
+    local CrosshairGroupBox = Tabs.Visuals:AddLeftGroupbox('Crosshair')
+    CrosshairGroupBox:AddToggle('CrosshairEnabled', { Text = 'Enabled', Default = false })
+    CrosshairGroupBox:AddLabel('Crosshair Color'):AddColorPicker('CrosshairColor', { Default = Color3.new(0.1, 0.1, 1) })
+    CrosshairGroupBox:AddToggle('ShowDot', { Text = 'Show Dot', Default = false })
+    CrosshairGroupBox:AddToggle('FollowRecoil', { Text = 'Follow Recoil', Default = false })
+    CrosshairGroupBox:AddSlider('XSize', { Text = 'X Size', Default = 10, Min = 1, Max = 50, Rounding = 0, Suffix = ' px' })
+    CrosshairGroupBox:AddSlider('YSize', { Text = 'Y Size', Default = 10, Min = 1, Max = 50, Rounding = 0, Suffix = ' px' })
+    CrosshairGroupBox:AddSlider('XSpace', { Text = 'X Space', Default = 10, Min = 1, Max = 50, Rounding = 0, Suffix = ' px' })
+    CrosshairGroupBox:AddSlider('YSpace', { Text = 'Y Space', Default = 10, Min = 1, Max = 50, Rounding = 0, Suffix = ' px' })
+    CrosshairGroupBox:AddSlider('SpinSpeed', { Text = 'Spin Speed', Default = 0, Min = 0, Max = 3, Rounding = 2, Suffix = ' Spins/Second' })
+    CrosshairGroupBox:AddToggle('RainbowCrosshair', { Text = 'Rainbow Crosshair', Default = false })
+    CrosshairGroupBox:AddSlider('RainbowSpeed', { Text = 'Rainbow Speed', Default = 0.5, Min = 0, Max = 3, Rounding = 2, Suffix = ' Rainbows/Second' })
+
+    local MovementGroupBox = Tabs.Misc:AddLeftGroupbox('Movement')
+    MovementGroupBox:AddToggle('WalkSpeed', { Text = 'Walk Speed', Default = false })
+    MovementGroupBox:AddSlider('SetSpeed', { Text = 'Set Speed', Default = 50, Min = 10, Max = 250, Rounding = 0, Suffix = ' Studs/Second' })
+    MovementGroupBox:AddToggle('JumpPower', { Text = 'Jump Power', Default = false })
+    MovementGroupBox:AddSlider('HeightAddition', { Text = 'Height Addition', Default = 10, Min = 1, Max = 15, Rounding = 0, Suffix = ' Studs' })
+    MovementGroupBox:AddToggle('NoFallDamage', { Text = 'No Fall Damage', Default = false })
+    MovementGroupBox:AddToggle('BunnyHop', { Text = 'Bunny Hop', Default = false })
+    MovementGroupBox:AddToggle('OnlyWhileJumping', { Text = 'Only While Jumping', Default = true })
+
+    local SoundsGroupBox = Tabs.Misc:AddRightGroupbox('Sounds')
+    SoundsGroupBox:AddDropdown('ShootSound', { Text = 'Shoot Sound', Default = 'None', Values = soundFileList })
+    SoundsGroupBox:AddDropdown('HitSound', { Text = 'Hit Sound', Default = 'None', Values = soundFileList })
+    SoundsGroupBox:AddDropdown('KillSound', { Text = 'Kill Sound', Default = 'None', Values = soundFileList })
+    SoundsGroupBox:AddDropdown('GotHitSound', { Text = 'Got Hit Sound', Default = 'None', Values = soundFileList })
+    SoundsGroupBox:AddDropdown('GlassBreakingSound', { Text = 'Glass Breaking Sound', Default = 'None', Values = soundFileList })
+    SoundsGroupBox:AddDropdown('FootstepSound', { Text = 'Footstep Sound', Default = 'None', Values = soundFileList })
+
+    local TweaksGroupBox = Tabs.Misc:AddLeftGroupbox('Tweaks')
+    TweaksGroupBox:AddToggle('CustomKillNotification', { Text = 'Custom Kill Notification', Default = false })
+    TweaksGroupBox:AddInput('NotificationText', { Text = 'Notification Text', Default = 'Furry Killed!', Numeric = false, Finished = false })
+    TweaksGroupBox:AddButton('Unlock All Attachments', function()
+        unlockAttachments = true
+    end)
+    TweaksGroupBox:AddButton('Unlock All Knives', function()
+        unlockKnives = true
+    end)
+    TweaksGroupBox:AddButton('Unlock All Camos', function()
+        unlockCamos = true
+        for camoName, camoData in camoDatabase do
+            if camoData.Case then
+                playerDataUtils.getCasePacketData(playerClient.getPlayerData(), camoData.Case, true).Skins[camoName] = {
+                    ALL = true
+                }
+            end
+        end
+    end)
+    TweaksGroupBox:AddButton('Unlock All', function()
+        local classData = playerDataUtils.getClassData(playerClient.getPlayerData())
+
+        for _, class in {"Assault", "Scout", "Support", "Recon"} do
+            local primary = classData[class].Primary.Name
+            local secondary = classData[class].Secondary.Name
+
+            fakeWeapons[class] = {primary, secondary}
+            realWeapons[class] = {primary, secondary}
+        end
+
+        playerClient.getPlayerData().unlockAll = true
+        unlockAll = true
+    end)
+
+    local AntiVotekickGroupBox = Tabs.Misc:AddLeftGroupbox('Anti Votekick')
+    AntiVotekickGroupBox:AddButton('Initiate Multi-Instance Anti Votekick', function()
+        writefile(folderName .. "/cache/votekick data/" .. fileName, userName)
+    end)
+    AntiVotekickGroupBox:AddButton('Copy YouTube Tutorial Link', function()
+        setclipboard("https://youtu.be/dvyiz8iVe5g ")
+    end)
+
+    local ChatSpamGroupBox = Tabs.Misc:AddRightGroupbox('Chat Spam')
+    ChatSpamGroupBox:AddToggle('ChatSpamEnabled', { Text = 'Enabled', Default = false })
+    ChatSpamGroupBox:AddDropdown('SpamList', { Text = 'Spam List', Default = 'default.txt', Values = chatListsFiles })
+    ChatSpamGroupBox:AddSlider('SpamDelay', { Text = 'Spam Delay', Default = 2.51, Min = 2.51, Max = 5, Rounding = 2, Suffix = ' Seconds' })
+
+    local ServerHopperGroupBox = Tabs.Misc:AddRightGroupbox('Server Hopper')
+    ServerHopperGroupBox:AddToggle('ServerHopOnVotekick', { Text = 'Server Hop On Votekick', Default = false })
+    ServerHopperGroupBox:AddButton('Server Hop', function()
+        hopServers()
+    end)
+    ServerHopperGroupBox:AddButton('Rejoin', function()
+        teleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId)
+    end)
+    ServerHopperGroupBox:AddButton('Copy Join Script', function()
+        setclipboard('game:GetService("TeleportService"):TeleportToPlaceInstance(' .. tostring(game.PlaceId) .. ', "' .. tostring(game.JobId) .. '")')
+    end)
+    ServerHopperGroupBox:AddButton('Clear Cached Servers', function()
+        writefile(folderName .. "/cache/servers.json", httpService:JSONEncode({}))
+    end)
+
+    local MenuGroup = Tabs.Settings:AddLeftGroupbox('Menu')
+    MenuGroup:AddButton('Unload', function()
+        Library:Unload()
+        stillGoing = false
+
+        for _, drawingFolder in game:GetService("CoreGui"):GetChildren() do
+            if drawingFolder.Name == "Drawing API By iRay" then
+                drawingFolder:Destroy()
+            end
+        end
+
+        for _, connection in connectionList do
+            pcall(function()
+                connection:Disconnect()
+            end)
+        end
+
+        if unloadMain then
+            unloadMain()
+        end
+    end)
+    MenuGroup:AddLabel('Menu bind'):AddKeyPicker('MenuKeybind', { Default = 'End', NoUI = true, Text = 'Menu keybind' })
+
+    Library.ToggleKeybind = Options.MenuKeybind
+
+    ThemeManager:SetLibrary(Library)
+    SaveManager:SetLibrary(Library)
+
+    SaveManager:IgnoreThemeSettings()
+    SaveManager:SetIgnoreIndexes({ 'MenuKeybind' })
+
+    ThemeManager:SetFolder('PhantomForcesCheat')
+    SaveManager:SetFolder('PhantomForcesCheat/main')
+
+    SaveManager:BuildConfigSection(Tabs.Settings)
+    ThemeManager:ApplyToTab(Tabs.Settings)
+
+    Toggles.AimBot:OnChanged(function() end)
+    Toggles.AimBotVisibleCheck:OnChanged(function() end)
+    Options.AimBotSmoothness:OnChanged(function() end)
+    Options.AimBotTargetPart:OnChanged(function() end)
+    Toggles.AimBotUseFOV:OnChanged(function() end)
+    Options.AimBotFOVRadius:OnChanged(function() end)
+    Toggles.AimBotShowFOVCircle:OnChanged(function(Value)
+        aimbotfov.Visible = Value
+    end)
+    Options.AimBotFOVCircleColor:OnChanged(function(Value)
+        aimbotfov.Color = Value
+    end)
+    Toggles.AimBotUseDeadFOV:OnChanged(function() end)
+    Options.AimBotDeadFOVRadius:OnChanged(function() end)
+    Toggles.AimBotShowDeadFOVCircle:OnChanged(function(Value)
+        aimbotdeadfov.Visible = Value
+    end)
+    Options.AimBotDeadFOVCircleColor:OnChanged(function(Value)
+        aimbotdeadfov.Color = Value
+    end)
+
+    Toggles.FOVFollowsRecoil:OnChanged(function() end)
+    Toggles.DynamicFOV:OnChanged(function() end)
+    Options.CircleOpacity:OnChanged(function(Value)
+        local trans = Value * 0.01
+        aimbotfov.Transparency = trans
+        aimbotdeadfov.Transparency = trans
+        silentaimfov.Transparency = trans
+        silentaimdeadfov.Transparency = trans
+    end)
+    Toggles.FillCircles:OnChanged(function(Value)
+        aimbotfov.Filled = Value
+        aimbotdeadfov.Filled = Value
+        silentaimfov.Filled = Value
+        silentaimdeadfov.Filled = Value
+    end)
+
+    Toggles.SilentAim:OnChanged(function() end)
+    Toggles.SilentAimVisibleCheck:OnChanged(function() end)
+    Options.HitChance:OnChanged(function() end)
+    Options.HeadShotChance:OnChanged(function() end)
+    Toggles.SilentAimUseFOV:OnChanged(function() end)
+    Options.SilentAimFOVRadius:OnChanged(function(Value)
+        silentaimfov.Radius = Value
+    end)
+    Toggles.SilentAimShowFOVCircle:OnChanged(function(Value)
+        silentaimfov.Visible = Value
+    end)
+    Options.SilentAimFOVCircleColor:OnChanged(function(Value)
+        silentaimfov.Color = Value
+    end)
+    Toggles.SilentAimUseDeadFOV:OnChanged(function() end)
+    Options.SilentAimDeadFOVRadius:OnChanged(function(Value)
+        silentaimdeadfov.Radius = Value
+    end)
+    Toggles.SilentAimShowDeadFOVCircle:OnChanged(function(Value)
+        silentaimdeadfov.Visible = Value
+    end)
+    Options.SilentAimDeadFOVCircleColor:OnChanged(function(Value)
+        silentaimdeadfov.Color = Value
+    end)
+
+    Toggles.HitBoxes:OnChanged(function()
+        hitboxObjects:ClearAllChildren()
+    end)
+    Options.HitPart:OnChanged(function() end)
+    Options.HitBoxesSize:OnChanged(function()
+        hitboxObjects:ClearAllChildren()
+    end)
+    Options.HitBoxesTransparency:OnChanged(function() end)
+    Options.HitBoxesMaterial:OnChanged(function() end)
+    Options.HitBoxesColor:OnChanged(function() end)
+
+    Toggles.Backtracking:OnChanged(function() end)
+    Options.BacktrackColor:OnChanged(function() end)
+    Options.RefreshRate:OnChanged(function() end)
+    Options.CharacterDuration:OnChanged(function() end)
+    Options.BacktrackTransparency:OnChanged(function() end)
+    Options.BacktrackMaterial:OnChanged(function() end)
+    Toggles.CloneCharacter:OnChanged(function() end)
+
+    Toggles.NoRecoil:OnChanged(function() end)
+    Toggles.NoSpread:OnChanged(function() end)
+    Toggles.SmallCrosshair:OnChanged(function() end)
+    Toggles.NoCrosshair:OnChanged(function() end)
+    Toggles.NoSniperScope:OnChanged(function() end)
+    Toggles.NoCameraSway:OnChanged(function() end)
+    Toggles.NoCameraBob:OnChanged(function() end)
+    Toggles.NoWalkSway:OnChanged(function() end)
+    Toggles.NoGunSway:OnChanged(function() end)
+    Toggles.InstantReload:OnChanged(function() end)
+
+    Toggles.RageBot:OnChanged(function() end)
+    Toggles.ShootEffects:OnChanged(function() end)
+    Toggles.FirePositionScanning:OnChanged(function() end)
+    Options.FirePositionOffset:OnChanged(function() end)
+    Toggles.HitPositionScanning:OnChanged(function() end)
+    Options.HitPositionOffset:OnChanged(function() end)
+    Toggles.OnlyShootTargetStatus:OnChanged(function() end)
+    Toggles.WhitelistFriendlyStatus:OnChanged(function() end)
+
+    Toggles.AntiAim:OnChanged(function(Value)
+        if Value then
+            startTime = os.clock()
+        end
+        if charInterface.isAlive() then
+            if Toggles.ShowCharacter.Value and Toggles.ApplyAntiAimToCharacter.Value and currentObj then
+                if Toggles.ForceStance.Value then
+                    local stance = Value and Options.SetStance.Value or newSpawnCache.stance or "stand"
+                    currentObj:setStance(stance)
+                end
+
+                if Toggles.Jitter.Value then
+                    currentObj:setAim(false)
+                end
+            end
+
+            if Toggles.ForceStance.Value then
+                local stance = Value and Options.SetStance.Value or newSpawnCache.stance or "stand"
+                send(network, "stance", stance)
+            end
+
+            if Toggles.Jitter.Value and not Value then
+                send(network, "aim", false)
+            end
+        end
+    end)
+    Toggles.Yaw:OnChanged(function() end)
+    Options.YawAmount:OnChanged(function() end)
+    Options.YawMode:OnChanged(function() end)
+    Toggles.Pitch:OnChanged(function() end)
+    Options.PitchAmount:OnChanged(function() end)
+    Options.PitchMode:OnChanged(function() end)
+    Toggles.SpinBot:OnChanged(function(Value)
+        if Value then
+            startTime = os.clock()
+        end
+    end)
+    Options.SpinSpeed:OnChanged(function() end)
+    Options.SpinDirection:OnChanged(function() end)
+    Toggles.Jitter:OnChanged(function() end)
+    Options.JitterSpeed:OnChanged(function() end)
+    Toggles.ForceStance:OnChanged(function() end)
+    Options.SetStance:OnChanged(function() end)
+
+    Toggles.FakeLag:OnChanged(function() end)
+    Toggles.RandomizePosition:OnChanged(function() end)
+    Options.XAxisFactor:OnChanged(function() end)
+    Options.ZAxisFactor:OnChanged(function() end)
+    Options.RefreshDistance:OnChanged(function() end)
+    Options.RefreshRate:OnChanged(function() end)
+
+    Toggles.EnemyESP:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.enabled = Value
+    end)
+    Toggles.EnemyESPBox:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.box = Value
+    end)
+    Options.EnemyESPBoxColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxColor[1] = Value
+    end)
+    Options.EnemyESPBoxOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxColor[2] = Value * 0.01
+    end)
+    Toggles.EnemyESPBoxOutline:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxOutline = Value
+    end)
+    Options.EnemyESPBoxOutlineColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxOutlineColor[1] = Value
+    end)
+    Options.EnemyESPBoxOutlineOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxOutlineColor[2] = Value * 0.01
+    end)
+    Toggles.EnemyESPBoxFill:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxFill = Value
+    end)
+    Options.EnemyESPBoxFillColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxFillColor[1] = Value
+    end)
+    Options.EnemyESPBoxFillOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.boxFillColor[2] = Value * 0.01
+    end)
+    Toggles.EnemyESPHealthBar:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.healthBar = Value
+    end)
+    Options.EnemyESPDamageColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.dyingColor = Value
+    end)
+    Options.EnemyESPHealthColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.healthyColor = Value
+    end)
+    Toggles.EnemyESPHealthBarOutline:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.healthBarOutline = Value
+    end)
+    Options.EnemyESPHealthOutlineColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.healthBarOutlineColor[1] = Value
+    end)
+    Toggles.EnemyESPTracer:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracer = Value
+    end)
+    Options.EnemyESPTracerColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracerColor[1] = Value
+    end)
+    Options.EnemyESPTracerOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracerColor[2] = Value * 0.01
+    end)
+    Toggles.EnemyESPTracerOutline:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracerOutline = Value
+    end)
+    Options.EnemyESPTracerOutlineColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracerOutlineColor[1] = Value
+    end)
+    Options.EnemyESPTracerOutlineOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracerOutlineColor[2] = Value * 0.01
+    end)
+    Options.EnemyESPTracerOrigin:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.tracerOrigin = Value
+    end)
+    Toggles.EnemyESPName:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.name = Value
+    end)
+    Options.EnemyESPNameColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.nameColor[1] = Value
+    end)
+    Toggles.EnemyESPWeapon:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.weapon = Value
+    end)
+    Options.EnemyESPWeaponColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.weaponColor[1] = Value
+    end)
+    Toggles.EnemyESPDistance:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.distance = Value
+    end)
+    Options.EnemyESPDistanceColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.distanceColor[1] = Value
+    end)
+    Toggles.EnemyESPHealthText:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.healthText = Value
+    end)
+    Options.EnemyESPHealthTextColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.healthTextColor[1] = Value
+    end)
+    Toggles.EnemyESPTextOutline:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.nameOutline = Value
+        espInterface.teamSettings.enemy.weaponOutline = Value
+        espInterface.teamSettings.enemy.distanceOutline = Value
+        espInterface.teamSettings.enemy.healthTextOutline = Value
+    end)
+    Toggles.EnemyESPChams:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.chams = Value
+    end)
+    Options.EnemyESPChamsOutlineColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.chamsOutlineColor[1] = Value
+    end)
+    Options.EnemyESPChamsFillColor:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.chamsFillColor[1] = Value
+    end)
+    Options.EnemyESPChamsFillOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.chamsFillColor[2] = Value * 0.01
+    end)
+    Options.EnemyESPChamsOutlineOpacity:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.chamsOutlineColor[2] = Value * 0.01
+    end)
+    Toggles.EnemyESPChamsVisibleOnly:OnChanged(function(Value)
+        espInterface.teamSettings.enemy.chamsVisibleOnly = Value
+    end)
+
+    Toggles.ArmChams:OnChanged(function() end)
+    Options.ArmColor:OnChanged(function(Value)
+        for _, properties in arms do
+            properties.Color = Value
+        end
+    end)
+    Options.ArmTransparency:OnChanged(function(Value)
+        for _, properties in arms do
+            properties.Transparency = Value * 0.01
+        end
+    end)
+    Options.ArmMaterial:OnChanged(function(Value)
+        for _, properties in arms do
+            properties.Material = Enum.Material[Value]
+        end
+    end)
+    Toggles.GunChams:OnChanged(function() end)
+    Options.GunColor:OnChanged(function(Value)
+        for _, properties in weapons do
+            properties.Color = Value
+        end
+    end)
+    Options.GunTransparency:OnChanged(function(Value)
+        for _, properties in weapons do
+            properties.Transparency = Value * 0.01
+        end
+    end)
+    Options.GunMaterial:OnChanged(function(Value)
+        for _, properties in weapons do
+            properties.Material = Enum.Material[Value]
+        end
+    end)
+
+    Toggles.ThirdPersonCharacterChams:OnChanged(function() end)
+    Options.CharacterColor:OnChanged(function() end)
+    Options.CharacterTransparency:OnChanged(function() end)
+    Options.CharacterMaterial:OnChanged(function() end)
+
+    Toggles.Ambient:OnChanged(function(Value)
+        if not Value then
+            if charInterface.isAlive() then
+                local ambient = lighting.MapLighting:FindFirstChild("Ambient")
+                local outdoorAmbient = lighting.MapLighting:FindFirstChild("OutdoorAmbient")
+
+                if ambient and outdoorAmbient then
+                    lighting.Ambient = ambient.Value
+                    lighting.OutdoorAmbient = outdoorAmbient.Value
+                end
+            else
+                lighting.Ambient = Color3.new(0, 0, 0)
+                lighting.OutdoorAmbient = Color3.new(0.5, 0.5, 0.5)
+            end
+        end
+    end)
+    Options.AmbientColor:OnChanged(function() end)
+    Toggles.BulletTracers:OnChanged(function() end)
+    Options.ColorOne:OnChanged(function() end)
+    Options.ColorTwo:OnChanged(function() end)
+    Options.TracersSize:OnChanged(function() end)
+    Options.TracersTransparency:OnChanged(function() end)
+    Options.TracersMaterial:OnChanged(function() end)
+    Toggles.ImpactPoints:OnChanged(function() end)
+    Options.PointsColor:OnChanged(function() end)
+    Options.PointsTransparency:OnChanged(function() end)
+    Options.PointsMaterial:OnChanged(function() end)
+    Options.Duration:OnChanged(function() end)
+
+    Toggles.ThirdPerson:OnChanged(function(Value)
+        if charInterface.isAlive() and Toggles.ShowCharacter.Value then
+            if Value then
+                started = true
+            else
+                fakeRepObject:despawn()
+                currentObj:Destroy()
+                currentObj = nil
+                lastPos = nil
+            end
+        end
+    end)
+    Toggles.ShowCharacter:OnChanged(function() end)
+    Toggles.ShowCharacterWhileAiming:OnChanged(function() end)
+    Options.CameraOffsetX:OnChanged(function() end)
+    Options.CameraOffsetY:OnChanged(function() end)
+    Options.CameraOffsetZ:OnChanged(function() end)
+    Toggles.CameraOffsetAlwaysVisible:OnChanged(function() end)
+    Toggles.ApplyAntiAimToCharacter:OnChanged(function() end)
+
+    Toggles.CustomCharacterModel:OnChanged(function(Value)
+        if not Value then
+            if customModel then
+                customModel.Parent = nil
+            end
+        else
+            updateCustomModel()
+        end
+    end)
+    Options.AssetID:OnChanged(function()
+        updateCustomModel()
+    end)
+    Options.AssetOffsetX:OnChanged(function() end)
+    Options.AssetOffsetY:OnChanged(function() end)
+    Options.AssetOffsetZ:OnChanged(function() end)
+
+    Toggles.CrosshairEnabled:OnChanged(function(Value)
+        updateCrosshair()
+        updateCrosshairPos()
+    end)
+    Options.CrosshairColor:OnChanged(function()
+        updateCrosshair()
+    end)
+    Toggles.ShowDot:OnChanged(function()
+        updateCrosshair()
+    end)
+    Toggles.FollowRecoil:OnChanged(function()
+        updateCrosshairPos()
+    end)
+    Options.XSize:OnChanged(function()
+        updateCrosshairPos()
+    end)
+    Options.YSize:OnChanged(function()
+        updateCrosshairPos()
+    end)
+    Options.XSpace:OnChanged(function()
+        updateCrosshairPos()
+    end)
+    Options.YSpace:OnChanged(function()
+        updateCrosshairPos()
+    end)
+    Options.SpinSpeed:OnChanged(function(Value)
+        updateCrosshairPos(Value == 0)
+    end)
+    Toggles.RainbowCrosshair:OnChanged(function()
+        updateCrosshair()
+    end)
+    Options.RainbowSpeed:OnChanged(function() end)
+
+    Toggles.WalkSpeed:OnChanged(function(Value)
+        if charInterface.isAlive() then
+            local object = charInterface.getCharacterObject()
+
+            if Value then
+                setBaseWalkSpeed(object, Options.SetSpeed.Value)
+            else
+                setBaseWalkSpeed(object, newSpawnCache.walkSpeed)
+            end
+
+            object:updateWalkSpeed()
+        end
+    end)
+    Options.SetSpeed:OnChanged(function(Value)
+        if charInterface.isAlive() then
+            local object = charInterface.getCharacterObject()
+            setBaseWalkSpeed(object, Value)
+            object:updateWalkSpeed()
+        end
+    end)
+    Toggles.JumpPower:OnChanged(function() end)
+    Options.HeightAddition:OnChanged(function() end)
+    Toggles.NoFallDamage:OnChanged(function() end)
+    Toggles.BunnyHop:OnChanged(function() end)
+    Toggles.OnlyWhileJumping:OnChanged(function() end)
+
+    Options.ShootSound:OnChanged(function() end)
+    Options.HitSound:OnChanged(function() end)
+    Options.KillSound:OnChanged(function() end)
+    Options.GotHitSound:OnChanged(function() end)
+    Options.GlassBreakingSound:OnChanged(function() end)
+    Options.FootstepSound:OnChanged(function() end)
+
+    Toggles.CustomKillNotification:OnChanged(function(Value)
+        hudnotify.typeList.kill[1] = Value and Options.NotificationText.Value or "Enemy Killed!"
+    end)
+    Options.NotificationText:OnChanged(function(Value)
+        if Toggles.CustomKillNotification.Value then
+            hudnotify.typeList.kill[1] = Value
+        end
+    end)
+
+    SaveManager:LoadAutoloadConfig()
+end)()
